@@ -1140,40 +1140,65 @@
         function computeRiskAggregates() {
             const { entries, maxLimits, bigBossItems } = window.getFirebaseData();
             const map = {};
-            
+
             entries.forEach(e => {
                 const key = `${e.number}|${e.type}`;
-                if (!map[key]) map[key] = { number: e.number, type: e.type, grossTotal: 0, sentBoss: 0 };
+                if (!map[key]) {
+                    map[key] = {
+                        number: e.number,
+                        type: e.type,
+                        grossTotal: 0,
+                        manualSentBoss: 0,
+                        autoPulledBoss: 0
+                    };
+                }
                 map[key].grossTotal += e.amount;
             });
 
             bigBossItems.forEach(bb => {
                 const key = `${bb.number}|${bb.type}`;
-                if (!map[key]) map[key] = { number: bb.number, type: bb.type, grossTotal: 0, sentBoss: 0 };
-                map[key].sentBoss += bb.amount;
+                if (!map[key]) {
+                    map[key] = {
+                        number: bb.number,
+                        type: bb.type,
+                        grossTotal: 0,
+                        manualSentBoss: 0,
+                        autoPulledBoss: 0
+                    };
+                }
+                if (bb.fromAutoCutoff) {
+                    map[key].autoPulledBoss += bb.amount;
+                } else {
+                    map[key].manualSentBoss += bb.amount;
+                }
             });
 
-            let totalKept = 0, totalCutoff = 0;
+            let totalKept = 0;
+            let totalCutoff = 0;
+
             const rows = Object.values(map).map(item => {
-                const remainingAfterManualSend = Math.max(0, item.grossTotal - item.sentBoss);
+                const remainingAfterManualSend = Math.max(0, item.grossTotal - item.manualSentBoss);
                 const limit = maxLimits[item.type] ?? 1000;
-                
+
                 const kept = Math.min(remainingAfterManualSend, limit);
-                const autoExcess = Math.max(0, remainingAfterManualSend - limit);
-                const cutoff = item.sentBoss + autoExcess;
+                const rawExcess = Math.max(0, remainingAfterManualSend - limit);
+                const autoExcess = Math.max(0, rawExcess - item.autoPulledBoss);
+                const cutoff = autoExcess;
 
                 totalKept += kept;
                 totalCutoff += cutoff;
-                return { 
-                    number: item.number, 
-                    type: item.type, 
-                    total: item.grossTotal, 
-                    limit, 
-                    kept, 
+
+                return {
+                    number: item.number,
+                    type: item.type,
+                    total: item.grossTotal,
+                    limit,
+                    kept,
                     cutoff,
                     autoExcess
                 };
             }).sort((a, b) => b.total - a.total);
+
             return { rows, totalKept, totalCutoff };
         }
 
@@ -1548,14 +1573,15 @@
             const { rows } = computeRiskAggregates();
             const { bigBossItems } = window.getFirebaseData();
             let addedCount = 0;
-            
+
             rows.forEach(r => {
                 if (r.autoExcess > 0) {
-                    bigBossItems.push({ 
-                        id: Math.random().toString(36).substr(2, 9), 
-                        number: r.number, 
-                        type: r.type, 
-                        amount: r.autoExcess 
+                    bigBossItems.push({
+                        id: Math.random().toString(36).substr(2, 9),
+                        number: r.number,
+                        type: r.type,
+                        amount: r.autoExcess,
+                        fromAutoCutoff: true
                     });
                     addedCount++;
                 }
