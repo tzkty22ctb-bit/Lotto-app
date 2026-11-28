@@ -61,6 +61,29 @@
         </div>
     </div>
 
+    <!-- Password Auth Modal -->
+    <div id="auth-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <div id="auth-modal-icon" class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div>
+                    <h3 id="auth-modal-title" class="text-base font-bold text-slate-900">ยืนยันรหัสผ่าน</h3>
+                    <p id="auth-modal-desc" class="text-xs text-slate-500">กรุณากรอกรหัสผ่านเพื่อดำเนินการต่อ</p>
+                </div>
+            </div>
+            <input type="hidden" id="auth-action-type">
+            <div>
+                <input type="password" id="auth-password-input" onkeydown="if(event.key==='Enter') submitAuthModal()" placeholder="กรอกรหัสผ่าน..." class="w-full px-4 py-3 border-2 border-slate-200 focus:border-purple-600 rounded-2xl font-bold number-font text-center text-xl tracking-widest focus:outline-none">
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button onclick="toggleModal('auth-modal', false)" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 rounded-2xl text-sm font-semibold text-slate-600">ยกเลิก</button>
+                <button onclick="submitAuthModal()" class="px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-2xl text-sm font-bold shadow-md">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Top Header -->
     <header class="bg-gradient-to-r from-teal-800 via-emerald-800 to-slate-900 text-white sticky top-0 z-30 shadow-lg">
         <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -87,15 +110,18 @@
                     <button id="btn-mode-recorder" onclick="switchAppMode('recorder')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-teal-900 shadow-md flex items-center gap-2 transition">
                         <i class="fa-solid fa-keyboard"></i> 1. คนจดโพย
                     </button>
-                    <button id="btn-mode-dealer" onclick="switchAppMode('dealer')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition relative">
+                    <button id="btn-mode-dealer" onclick="requestProtectedAction('dealer')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition relative">
                         <i class="fa-solid fa-crown text-amber-300"></i> 2. เจ้ามือ
                         <span id="dealer-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-400 animate-ping absolute top-1.5 right-1.5"></span>
                     </button>
-                    <button id="btn-mode-bigboss" onclick="switchAppMode('bigboss')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition">
+                    <button id="btn-mode-bigboss" onclick="requestProtectedAction('bigboss')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition">
                         <i class="fa-solid fa-landmark text-blue-300"></i> 3. เจ้าใหญ่
                     </button>
                 </div>
-                <button onclick="confirmClearAll()" class="p-3 rounded-2xl bg-white/10 hover:bg-rose-600 text-white transition border border-white/10" title="ล้างข้อมูลทั้งหมด"><i class="fa-regular fa-trash-can"></i></button>
+                <button onclick="requestProtectedAction('clearAll')" class="p-3 rounded-2xl bg-white/10 hover:bg-rose-600 text-white transition border border-white/10 flex items-center gap-1" title="ล็อกด้วยรหัสผ่านเจ้ามือ - ล้างข้อมูลทั้งหมด">
+                    <i class="fa-regular fa-trash-can"></i>
+                    <i class="fa-solid fa-lock text-[10px] text-amber-300"></i>
+                </button>
             </div>
         </div>
     </header>
@@ -115,6 +141,33 @@
             <div class="bg-white rounded-3xl p-4 border shadow-sm flex flex-col justify-center"><span class="text-xs text-slate-400 font-medium">2 ตัว (บน / ล่าง)</span><div class="text-base font-bold number-font mt-1"><span id="rec-sum-2up" class="text-sky-600">0</span> / <span id="rec-sum-2down" class="text-teal-600">0</span></div></div>
             <div class="bg-white rounded-3xl p-4 border shadow-sm flex flex-col justify-center"><span class="text-xs text-slate-400 font-medium">3 ตัว & วิ่ง</span><div class="text-base font-bold number-font mt-1"><span id="rec-sum-3all" class="text-amber-600">0</span> / <span id="rec-sum-run" class="text-rose-600">0</span></div></div>
         </section>
+
+        <!-- ประกาศผลรางวัล & เลขที่ถูกรางวัล (แสดงเมื่อเจ้ามือตรวจรางวัลแล้ว) -->
+        <div id="recorder-winners-banner" class="hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-400 rounded-3xl p-6 space-y-4 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-emerald-950 text-sm md:text-base">ประกาศผลรางวัลประจำงวด (เจ้ามือตรวจแล้ว)</h3>
+                        <p class="text-xs text-emerald-800">งวดวันที่ <span id="rec-result-date-text" class="font-bold number-font">--/--/----</span></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-xs font-bold text-slate-800">
+                        3 ตัวบน: <strong id="rec-win-3top" class="text-base text-emerald-700 number-font">---</strong>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-xs font-bold text-slate-800">
+                        2 ตัวบน: <strong id="rec-win-2top" class="text-base text-sky-700 number-font">--</strong>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-xs font-bold text-slate-800">
+                        2 ตัวล่าง: <strong id="rec-win-2bottom" class="text-base text-amber-700 number-font">--</strong>
+                    </span>
+                </div>
+            </div>
+            <div id="recorder-winners-list" class="space-y-2 text-xs"></div>
+        </div>
 
         <!-- ประกาศเลขอั้นดีไซน์ใหม่ -->
         <div id="recorder-limits-banner" class="hidden bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-300/80 rounded-3xl p-6 space-y-5 shadow-lg relative overflow-hidden">
@@ -139,12 +192,17 @@
                 <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-3">
                     <div class="flex justify-between items-center">
                         <label class="text-sm font-bold text-sky-900 flex items-center gap-2"><i class="fa-solid fa-user-tag text-sky-600"></i> ชื่อคนส่งโพย</label>
-                        <div class="flex items-center gap-1 bg-white px-3 py-1.5 rounded-xl border border-sky-200">
-                            <span class="text-xs font-bold text-sky-800">ลด %:</span>
-                            <input type="number" id="customer-discount-pct" value="25" class="w-12 text-center font-bold text-sky-900 bg-transparent focus:outline-none text-xs number-font">
+                        <div class="flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-300" title="เจ้ามือเป็นผู้กำหนด % ส่วนลด">
+                            <i class="fa-solid fa-lock text-[10px] text-slate-500"></i>
+                            <span class="text-xs font-bold text-slate-700">ลด %:</span>
+                            <input type="number" id="customer-discount-pct" value="25" readonly class="w-10 text-center font-bold text-sky-900 bg-transparent focus:outline-none text-xs number-font cursor-not-allowed">
                         </div>
                     </div>
-                    <input type="text" id="customer-note" placeholder="พิมพ์ชื่อคนส่งโพย เช่น พี่เอ, คุณบี..." class="w-full text-base font-semibold bg-white border-2 border-sky-200 focus:border-teal-600 rounded-xl px-4 py-2.5">
+                    <input type="text" id="customer-note" oninput="syncRecorderCustomerDiscount()" placeholder="พิมพ์ชื่อคนส่งโพย เช่น พี่เอ, คุณบี..." class="w-full text-base font-semibold bg-white border-2 border-sky-200 focus:border-teal-600 rounded-xl px-4 py-2.5">
+                    <div class="text-[11px] text-sky-700 flex items-center justify-between">
+                        <span>* อัตราส่วนลด (%) กำหนดโดยเจ้ามือ</span>
+                        <span id="recorder-disc-source-label" class="font-semibold">เรทมาตรฐานเจ้ามือ</span>
+                    </div>
                 </div>
 
                 <div class="space-y-1.5">
@@ -323,6 +381,7 @@
                 <button id="dlr-subtab-limits" onclick="switchDealerSubTab('limits')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">เลขอั้น & เลขปิด</button>
                 <button id="dlr-subtab-rates" onclick="switchDealerSubTab('rates')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">ตั้งค่าอัตราจ่าย</button>
                 <button id="dlr-subtab-payout" onclick="switchDealerSubTab('payout')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">ตรวจรางวัล & กำไรขาดทุน</button>
+                <button id="dlr-subtab-security" onclick="switchDealerSubTab('security')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">🔐 ตั้งค่ารหัสผ่าน & ส่วนลด</button>
                 <button id="dlr-subtab-report" onclick="switchDealerSubTab('report')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">📊 ออกรายงานประจำงวด</button>
             </div>
         </div>
@@ -458,7 +517,7 @@
                         <div><label class="text-xs text-slate-500 block mb-1">3 ตัวบน</label><input type="text" id="res-top3" placeholder="เช่น 456" class="w-full px-4 py-3 border rounded-2xl font-bold text-center number-font"></div>
                         <div><label class="text-xs text-slate-500 block mb-1">2 ตัวล่าง</label><input type="text" id="res-bottom2" placeholder="เช่น 89" class="w-full px-4 py-3 border rounded-2xl font-bold text-center number-font"></div>
                     </div>
-                    <button onclick="calculateWinnersAndProfit()" class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow">คำนวณผลรางวัล & กำไรขาดทุน</button>
+                    <button onclick="calculateWinnersAndProfit()" class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow">คำนวณผลรางวัล & ส่งผลขึ้นหน้าคนจด</button>
                 </div>
                 <div class="lg:col-span-7 bg-white rounded-3xl border p-6 shadow-sm space-y-4">
                     <div class="grid grid-cols-3 gap-3 text-center">
@@ -471,6 +530,74 @@
             <div class="bg-white rounded-3xl border shadow-sm p-6 space-y-4">
                 <h4 class="font-bold text-slate-800 text-sm">รายละเอียดการถูกรางวัลแยกตามรายชื่อคนส่ง (กระจายสัดส่วนสู้จริง)</h4>
                 <div id="winners-by-customer-list" class="space-y-4 text-xs"></div>
+            </div>
+        </div>
+
+        <!-- แท็บตั้งค่ารหัสผ่าน & % ส่วนลดคนจดโพย -->
+        <div id="dlr-panel-security" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- ตั้งค่ารหัสผ่าน -->
+            <div class="lg:col-span-6 bg-white rounded-3xl border p-6 shadow-sm space-y-5">
+                <div>
+                    <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
+                        <i class="fa-solid fa-key text-amber-500"></i> จัดการรหัสผ่านระบบ (เจ้ามือ & เจ้าใหญ่)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">รหัสผ่านเจ้ามือใช้เข้าหน้าเจ้ามือและปลดล็อกปุ่มถังขยะล้างข้อมูล ส่วนรหัสผ่านเจ้าใหญ่ใช้เข้าหน้าเจ้าใหญ่</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-bold text-purple-950">👑 รหัสผ่านหน้าเจ้ามือ & ล็อกปุ่มลบ</label>
+                            <button type="button" onclick="togglePasswordVisibility('dealer-pin-input', this)" class="text-xs text-purple-700 font-semibold flex items-center gap-1">
+                                <i class="fa-regular fa-eye"></i> ดูรหัส
+                            </button>
+                        </div>
+                        <input type="password" id="dealer-pin-input" value="1234" class="w-full px-4 py-2.5 bg-white border border-purple-300 rounded-xl font-bold number-font text-base tracking-widest">
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-bold text-indigo-950">🏛️ รหัสผ่านหน้าเจ้าใหญ่</label>
+                            <button type="button" onclick="togglePasswordVisibility('boss-pin-input', this)" class="text-xs text-indigo-700 font-semibold flex items-center gap-1">
+                                <i class="fa-regular fa-eye"></i> ดูรหัส
+                            </button>
+                        </div>
+                        <input type="password" id="boss-pin-input" value="5678" class="w-full px-4 py-2.5 bg-white border border-indigo-300 rounded-xl font-bold number-font text-base tracking-widest">
+                    </div>
+
+                    <button type="button" onclick="saveSecurityPins()" class="w-full py-3.5 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow">
+                        บันทึกรหัสผ่านใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- ตั้งค่า % ส่วนลดคนจดโพย -->
+            <div class="lg:col-span-6 bg-white rounded-3xl border p-6 shadow-sm space-y-5">
+                <div>
+                    <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
+                        <i class="fa-solid fa-percent text-emerald-600"></i> กำหนด % ส่วนลดให้คนจดโพย
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">หน้าคนจดโพยจะดึงค่าส่วนลดนี้ไปใช้อัตโนมัติและล็อกไม่ให้คนจดแก้ไขเอง</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                    <label class="text-xs font-bold text-emerald-950 block">ส่วนลดมาตรฐานเริ่มต้น (ใช้กับทุกคนที่ไม่ได้ตั้งแยก)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="dealer-default-discount-input" value="25" min="0" max="100" step="0.5" class="w-28 px-4 py-2.5 bg-white border border-emerald-300 rounded-xl font-extrabold number-font text-lg text-emerald-900">
+                        <span class="font-bold text-emerald-900">%</span>
+                        <button type="button" onclick="saveDefaultDiscount()" class="ml-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">บันทึกเรทมาตรฐาน</button>
+                    </div>
+                </div>
+
+                <div class="space-y-3 pt-2 border-t border-slate-100">
+                    <label class="text-xs font-bold text-slate-700 block">กำหนดส่วนลดเฉพาะรายชื่อคนส่งโพย (ถ้ามี)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="cust-disc-name" placeholder="ชื่อคนส่ง เช่น พี่เอ" class="flex-1 px-3.5 py-2.5 border rounded-xl text-xs font-semibold">
+                        <input type="number" id="cust-disc-pct" placeholder="%" min="0" max="100" step="0.5" class="w-20 px-3 py-2.5 border rounded-xl text-xs font-bold text-center number-font">
+                        <button type="button" onclick="addCustomerSpecificDiscount()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">เพิ่ม</button>
+                    </div>
+                    <div id="customer-discounts-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                </div>
             </div>
         </div>
 
@@ -520,7 +647,7 @@
             </div>
         </section>
 
-        <!-- แผ่นโพยส่งเจ้าใหญ่แบบตาราง 3 คอลัมน์ (จับคู่ บน-ล่าง บรรทัดเดียวกัน ไม่รวมซ้ำ + แยกแผ่นอัตโนมัติ) -->
+        <!-- แผ่นโพยส่งเจ้าใหญ่แบบตาราง 3 คอลัมน์ -->
         <div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
             <div class="p-5 border-b bg-slate-50 flex justify-between items-center flex-wrap gap-3">
                 <div class="space-y-2">
@@ -542,13 +669,10 @@
                 </div>
             </div>
 
-            <!-- พื้นที่แสดงแผ่นโพยทั้งหมด (แผ่นที่ 1, แผ่นที่ 2, ...) -->
-            <div id="bigboss-sheets-container" class="p-4 sm:p-6 bg-slate-100/80 overflow-x-auto space-y-8">
-                <!-- แผ่นโพยแต่ละแผ่นจะถูกสร้างโดย JavaScript -->
-            </div>
+            <div id="bigboss-sheets-container" class="p-4 sm:p-6 bg-slate-100/80 overflow-x-auto space-y-8"></div>
         </div>
 
-        <!-- จัดการรายการย่อยทีละรายการ (ไม่รวมเลขซ้ำ) -->
+        <!-- จัดการรายการย่อยทีละรายการ -->
         <div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
             <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
                 <h4 class="font-bold text-slate-800 text-xs sm:text-sm">รายการย่อยที่ส่งเข้าเจ้าใหญ่ (เรียงตามลำดับส่ง ไม่รวมซ้ำ — กดลบเฉพาะรายการได้)</h4>
@@ -646,10 +770,10 @@
         </div>
     </div>
 
-    <!-- Firebase SDK & Hybrid LocalStorage Fallback -->
+    <!-- Firebase SDK & Atomic Concurrent Sync + Hybrid LocalStorage Fallback -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics.js";
 
         const firebaseConfig = {
@@ -664,9 +788,7 @@
         };
 
         const app = initializeApp(firebaseConfig);
-        try {
-            getAnalytics(app);
-        } catch (e) {}
+        try { getAnalytics(app); } catch (e) {}
         const db = getDatabase(app);
 
         let entries = [];
@@ -680,23 +802,95 @@
         let isDealerClosed = false;
         let lottoDate = '2026-11-16';
         let maxPayoutBudget = 250000;
+        let securityConfig = { dealerPin: '1234', bossPin: '5678' };
+        let discountConfig = { defaultPct: 25, byCustomer: {} };
+        let announcedResult = null;
+
+        function buildFullPayload() {
+            const entriesMap = {};
+            entries.forEach((e, idx) => {
+                if (e && e.id) entriesMap[e.id] = { ...e, createdAt: e.createdAt || (Date.now() - idx) };
+            });
+            const bigBossMap = {};
+            bigBossItems.forEach((b, idx) => {
+                if (b && b.id) bigBossMap[b.id] = { ...b, createdAt: b.createdAt || (Date.now() - idx) };
+            });
+            return {
+                entries_map: entriesMap,
+                bigboss_map: bigBossMap,
+                specialNumbers,
+                bigBossSpecialNumbers,
+                maxLimits,
+                payoutRates,
+                bossRates,
+                bossLimitRates,
+                isDealerClosed,
+                lottoDate,
+                maxPayoutBudget,
+                securityConfig,
+                discountConfig,
+                announcedResult
+            };
+        }
+
+        function saveToLocalBackup() {
+            try {
+                localStorage.setItem('smart_lotto_backup_v21', JSON.stringify(buildFullPayload()));
+            } catch (e) {}
+        }
+
+        function parseSnapshotData(data) {
+            if (!data) return;
+            // รองรับทั้งโครงสร้างใหม่ (entries_map แยกตาม ID ป้องกันทับกัน) และโครงสร้างเก่า (entries array)
+            if (data.entries_map && typeof data.entries_map === 'object') {
+                entries = Object.values(data.entries_map)
+                    .filter(Boolean)
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            } else if (Array.isArray(data.entries)) {
+                entries = data.entries;
+            } else {
+                entries = [];
+            }
+
+            if (data.bigboss_map && typeof data.bigboss_map === 'object') {
+                bigBossItems = Object.values(data.bigboss_map)
+                    .filter(Boolean)
+                    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            } else if (Array.isArray(data.bigBossItems)) {
+                bigBossItems = data.bigBossItems;
+            } else {
+                bigBossItems = [];
+            }
+
+            specialNumbers = data.specialNumbers || [];
+            bigBossSpecialNumbers = data.bigBossSpecialNumbers || [];
+            if (data.maxLimits) maxLimits = data.maxLimits;
+            if (data.payoutRates) payoutRates = data.payoutRates;
+            if (data.bossRates) bossRates = data.bossRates;
+            if (data.bossLimitRates) bossLimitRates = data.bossLimitRates;
+            isDealerClosed = !!data.isDealerClosed;
+            lottoDate = data.lottoDate || '2026-11-16';
+            if (data.maxPayoutBudget !== undefined) maxPayoutBudget = data.maxPayoutBudget;
+            if (data.securityConfig) {
+                securityConfig = {
+                    dealerPin: data.securityConfig.dealerPin || '1234',
+                    bossPin: data.securityConfig.bossPin || '5678'
+                };
+            }
+            if (data.discountConfig) {
+                discountConfig = {
+                    defaultPct: data.discountConfig.defaultPct ?? 25,
+                    byCustomer: data.discountConfig.byCustomer || {}
+                };
+            }
+            announcedResult = data.announcedResult || null;
+        }
 
         function loadFromLocalStorage() {
             try {
                 const local = localStorage.getItem('smart_lotto_backup_v21');
                 if (local) {
-                    const data = JSON.parse(local);
-                    entries = data.entries || [];
-                    specialNumbers = data.specialNumbers || [];
-                    bigBossSpecialNumbers = data.bigBossSpecialNumbers || [];
-                    if (data.maxLimits) maxLimits = data.maxLimits;
-                    if (data.payoutRates) payoutRates = data.payoutRates;
-                    if (data.bossRates) bossRates = data.bossRates;
-                    if (data.bossLimitRates) bossLimitRates = data.bossLimitRates;
-                    bigBossItems = data.bigBossItems || [];
-                    isDealerClosed = !!data.isDealerClosed;
-                    lottoDate = data.lottoDate || '2026-11-16';
-                    if (data.maxPayoutBudget !== undefined) maxPayoutBudget = data.maxPayoutBudget;
+                    parseSnapshotData(JSON.parse(local));
                 }
             } catch(e) {}
         }
@@ -707,18 +901,8 @@
             onValue(ref(db, 'lotto_data_v21'), (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
-                    entries = data.entries || [];
-                    specialNumbers = data.specialNumbers || [];
-                    bigBossSpecialNumbers = data.bigBossSpecialNumbers || [];
-                    if (data.maxLimits) maxLimits = data.maxLimits;
-                    if (data.payoutRates) payoutRates = data.payoutRates;
-                    if (data.bossRates) bossRates = data.bossRates;
-                    if (data.bossLimitRates) bossLimitRates = data.bossLimitRates;
-                    bigBossItems = data.bigBossItems || [];
-                    isDealerClosed = !!data.isDealerClosed;
-                    lottoDate = data.lottoDate || '2026-11-16';
-                    if (data.maxPayoutBudget !== undefined) maxPayoutBudget = data.maxPayoutBudget;
-                    localStorage.setItem('smart_lotto_backup_v21', JSON.stringify(data));
+                    parseSnapshotData(data);
+                    saveToLocalBackup();
                 }
                 statusEl.textContent = 'ออนไลน์';
                 statusEl.className = 'text-emerald-400 font-bold';
@@ -730,38 +914,132 @@
             });
         };
 
-        window.saveDataToFirebase = function() {
-            const payload = { entries, specialNumbers, bigBossSpecialNumbers, maxLimits, payoutRates, bossRates, bossLimitRates, bigBossItems, isDealerClosed, lottoDate, maxPayoutBudget };
-            localStorage.setItem('smart_lotto_backup_v21', JSON.stringify(payload));
-            set(ref(db, 'lotto_data_v21'), payload).catch(err => {});
-        }
+        // บันทึกเฉพาะรายการใหม่/แก้ไขแบบ Atomic ไม่เขียนทับรายการของเครื่องอื่นที่คีย์พร้อมกัน
+        window.atomicAddEntries = function(items) {
+            const updates = {};
+            const now = Date.now();
+            items.forEach((item, i) => {
+                const record = { ...item, createdAt: item.createdAt || (now + i) };
+                entries.unshift(record);
+                updates[`entries_map/${record.id}`] = record;
+            });
+            saveToLocalBackup();
+            update(ref(db, 'lotto_data_v21'), updates).catch(() => {});
+            refreshAllViews();
+        };
+
+        window.atomicUpdateEntry = function(item) {
+            const idx = entries.findIndex(e => e.id === item.id);
+            if (idx >= 0) entries[idx] = item;
+            saveToLocalBackup();
+            update(ref(db, 'lotto_data_v21'), { [`entries_map/${item.id}`]: item }).catch(() => {});
+            refreshAllViews();
+        };
+
+        window.atomicDeleteEntry = function(id) {
+            entries = entries.filter(e => e.id !== id);
+            saveToLocalBackup();
+            update(ref(db, 'lotto_data_v21'), { [`entries_map/${id}`]: null }).catch(() => {});
+            refreshAllViews();
+        };
+
+        window.atomicMarkAllEntriesSent = function() {
+            const updates = {};
+            entries.forEach(e => {
+                e.sentToDealer = true;
+                updates[`entries_map/${e.id}/sentToDealer`] = true;
+            });
+            saveToLocalBackup();
+            update(ref(db, 'lotto_data_v21'), updates).catch(() => {});
+            refreshAllViews();
+        };
+
+        window.atomicAddBigBossItems = function(items) {
+            const updates = {};
+            const now = Date.now();
+            items.forEach((item, i) => {
+                const record = { ...item, createdAt: item.createdAt || (now + i) };
+                bigBossItems.push(record);
+                updates[`bigboss_map/${record.id}`] = record;
+            });
+            saveToLocalBackup();
+            update(ref(db, 'lotto_data_v21'), updates).catch(() => {});
+            refreshAllViews();
+        };
+
+        window.atomicDeleteBigBossItem = function(id) {
+            bigBossItems = bigBossItems.filter(b => b.id !== id);
+            saveToLocalBackup();
+            update(ref(db, 'lotto_data_v21'), { [`bigboss_map/${id}`]: null }).catch(() => {});
+            refreshAllViews();
+        };
+
+        window.atomicUpdateMeta = function(partialFields) {
+            if (partialFields.specialNumbers !== undefined) specialNumbers = partialFields.specialNumbers;
+            if (partialFields.bigBossSpecialNumbers !== undefined) bigBossSpecialNumbers = partialFields.bigBossSpecialNumbers;
+            if (partialFields.maxLimits !== undefined) maxLimits = partialFields.maxLimits;
+            if (partialFields.payoutRates !== undefined) payoutRates = partialFields.payoutRates;
+            if (partialFields.bossRates !== undefined) bossRates = partialFields.bossRates;
+            if (partialFields.bossLimitRates !== undefined) bossLimitRates = partialFields.bossLimitRates;
+            if (partialFields.isDealerClosed !== undefined) isDealerClosed = partialFields.isDealerClosed;
+            if (partialFields.lottoDate !== undefined) lottoDate = partialFields.lottoDate;
+            if (partialFields.maxPayoutBudget !== undefined) maxPayoutBudget = partialFields.maxPayoutBudget;
+            if (partialFields.securityConfig !== undefined) securityConfig = partialFields.securityConfig;
+            if (partialFields.discountConfig !== undefined) discountConfig = partialFields.discountConfig;
+            if (partialFields.announcedResult !== undefined) announcedResult = partialFields.announcedResult;
+
+            saveToLocalBackup();
+            update(ref(db, 'lotto_data_v21'), partialFields).catch(() => {});
+            refreshAllViews();
+        };
+
+        window.resetAllDatabase = function() {
+            entries = [];
+            specialNumbers = [];
+            bigBossSpecialNumbers = [];
+            maxLimits = { '2ตัวบน': 1000, '2ตัวล่าง': 1000, '3ตัวตรง': 500, '3ตัวโต๊ด': 500, '3ตัวล่าง': 500, 'วิ่งบน': 5000, 'วิ่งล่าง': 5000 };
+            payoutRates = { '3ตัวตรง': 500, '3ตัวโต๊ด': 100, '2ตัว': 70, 'วิ่ง': 3 };
+            bossRates = { '3ตัวตรง': 500, '3ตัวโต๊ด': 100, '2ตัว': 70, 'วิ่ง': 3 };
+            bossLimitRates = { '3ตัวตรง': 250, '3ตัวโต๊ด': 50, '2ตัว': 35, 'วิ่ง': 2 };
+            bigBossItems = [];
+            isDealerClosed = false;
+            maxPayoutBudget = 250000;
+            announcedResult = null;
+            // คงรหัสผ่านและค่า % ส่วนลดที่เจ้ามือตั้งไว้ไม่ให้หายเวลาล้างโพยงวด
+            const payload = buildFullPayload();
+            saveToLocalBackup();
+            set(ref(db, 'lotto_data_v21'), payload).catch(() => {});
+            refreshAllViews();
+        };
 
         window.addEventListener('DOMContentLoaded', () => {
             document.getElementById('lotto-date-picker').value = lottoDate;
             window.initAppFirebase();
         });
 
-        window.getFirebaseData = () => ({ entries, specialNumbers, bigBossSpecialNumbers, maxLimits, payoutRates, bossRates, bossLimitRates, bigBossItems, isDealerClosed, lottoDate, maxPayoutBudget });
-        window.setFirebaseData = (newEntries, newSpecial, newLimits, newRates, newBossRates, newBigBoss, newClosed, newDate, newBudget, newBossSpecial, newBossLimitRates) => {
-            if (newEntries !== null && newEntries !== undefined) entries = newEntries;
-            if (newSpecial !== null && newSpecial !== undefined) specialNumbers = newSpecial;
-            if (newLimits !== null && newLimits !== undefined) maxLimits = newLimits;
-            if (newRates !== null && newRates !== undefined) payoutRates = newRates;
-            if (newBossRates !== null && newBossRates !== undefined) bossRates = newBossRates;
-            if (newBigBoss !== null && newBigBoss !== undefined) bigBossItems = newBigBoss;
-            if (newClosed !== undefined) isDealerClosed = newClosed;
-            if (newDate !== undefined) lottoDate = newDate;
-            if (newBudget !== undefined) maxPayoutBudget = newBudget;
-            if (newBossSpecial !== undefined) bigBossSpecialNumbers = newBossSpecial;
-            if (newBossLimitRates !== undefined) bossLimitRates = newBossLimitRates;
-            window.saveDataToFirebase();
-            refreshAllViews();
-        };
+        window.getFirebaseData = () => ({
+            entries,
+            specialNumbers,
+            bigBossSpecialNumbers,
+            maxLimits,
+            payoutRates,
+            bossRates,
+            bossLimitRates,
+            bigBossItems,
+            isDealerClosed,
+            lottoDate,
+            maxPayoutBudget,
+            securityConfig,
+            discountConfig,
+            announcedResult
+        });
     </script>
 
     <script>
         let lastBossPayoutText = '';
         let lastComputedBossPrize = null;
+        let isDealerUnlocked = false;
+        let isBigBossUnlocked = false;
 
         function formatThaiDate(dateStr) {
             if (!dateStr) return '--/--/----';
@@ -773,8 +1051,199 @@
 
         function updateLottoDate() {
             const val = document.getElementById('lotto-date-picker').value;
-            window.setFirebaseData(null, null, null, null, null, null, undefined, val);
+            window.atomicUpdateMeta({ lottoDate: val });
             showToast('อัปเดตวันที่งวดประจำเรียบร้อย', 'success');
+        }
+
+        // ระบบขอรหัสผ่านก่อนเข้าหน้าเจ้ามือ / หน้าเจ้าใหญ่ / กดปุ่มถังขยะล้างข้อมูล
+        function requestProtectedAction(action) {
+            if (action === 'dealer' && isDealerUnlocked) {
+                switchAppMode('dealer');
+                return;
+            }
+            if (action === 'bigboss' && isBigBossUnlocked) {
+                switchAppMode('bigboss');
+                return;
+            }
+
+            document.getElementById('auth-action-type').value = action;
+            document.getElementById('auth-password-input').value = '';
+
+            const titleEl = document.getElementById('auth-modal-title');
+            const descEl = document.getElementById('auth-modal-desc');
+            const iconEl = document.getElementById('auth-modal-icon');
+
+            if (action === 'dealer') {
+                titleEl.textContent = 'เข้าสู่ 2. หน้าเจ้ามือ';
+                descEl.textContent = 'กรุณากรอกรหัสผ่านเจ้ามือ (ค่าเริ่มต้น: 1234)';
+                iconEl.className = 'w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg';
+                iconEl.innerHTML = '<i class="fa-solid fa-crown"></i>';
+            } else if (action === 'bigboss') {
+                titleEl.textContent = 'เข้าสู่ 3. หน้าเจ้าใหญ่';
+                descEl.textContent = 'กรุณากรอกรหัสผ่านเจ้าใหญ่ (ค่าเริ่มต้น: 5678)';
+                iconEl.className = 'w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg';
+                iconEl.innerHTML = '<i class="fa-solid fa-landmark"></i>';
+            } else if (action === 'clearAll') {
+                titleEl.textContent = 'ยืนยันล้างข้อมูลทั้งหมด';
+                descEl.textContent = 'กรุณากรอกรหัสผ่านเจ้ามือเพื่อปลดล็อกปุ่มลบข้อมูล';
+                iconEl.className = 'w-11 h-11 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg';
+                iconEl.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+            }
+
+            toggleModal('auth-modal', true);
+            setTimeout(() => document.getElementById('auth-password-input').focus(), 100);
+        }
+
+        function submitAuthModal() {
+            const action = document.getElementById('auth-action-type').value;
+            const inputPin = document.getElementById('auth-password-input').value.trim();
+            const { securityConfig } = window.getFirebaseData();
+            const dealerPin = securityConfig?.dealerPin || '1234';
+            const bossPin = securityConfig?.bossPin || '5678';
+
+            if (action === 'dealer') {
+                if (inputPin === dealerPin) {
+                    isDealerUnlocked = true;
+                    toggleModal('auth-modal', false);
+                    switchAppMode('dealer');
+                    showToast('เข้าสู่หน้าเจ้ามือเรียบร้อย', 'success');
+                } else {
+                    showToast('❌ รหัสผ่านเจ้ามือไม่ถูกต้อง', 'error');
+                }
+            } else if (action === 'bigboss') {
+                if (inputPin === bossPin || inputPin === dealerPin) {
+                    isBigBossUnlocked = true;
+                    toggleModal('auth-modal', false);
+                    switchAppMode('bigboss');
+                    showToast('เข้าสู่หน้าเจ้าใหญ่เรียบร้อย', 'success');
+                } else {
+                    showToast('❌ รหัสผ่านเจ้าใหญ่ไม่ถูกต้อง', 'error');
+                }
+            } else if (action === 'clearAll') {
+                if (inputPin === dealerPin) {
+                    toggleModal('auth-modal', false);
+                    confirmClearAll();
+                } else {
+                    showToast('❌ รหัสผ่านไม่ถูกต้อง ไม่อนุญาตให้ล้างข้อมูล', 'error');
+                }
+            }
+        }
+
+        function togglePasswordVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btnEl.innerHTML = '<i class="fa-regular fa-eye-slash"></i> ซ่อนรหัส';
+            } else {
+                input.type = 'password';
+                btnEl.innerHTML = '<i class="fa-regular fa-eye"></i> ดูรหัส';
+            }
+        }
+
+        function saveSecurityPins() {
+            const newDealerPin = document.getElementById('dealer-pin-input').value.trim();
+            const newBossPin = document.getElementById('boss-pin-input').value.trim();
+            if (!newDealerPin || !newBossPin) {
+                return showToast('กรุณากรอกรหัสผ่านให้ครบทั้ง 2 ช่อง', 'warning');
+            }
+            window.atomicUpdateMeta({
+                securityConfig: { dealerPin: newDealerPin, bossPin: newBossPin }
+            });
+            showToast('บันทึกรหัสผ่านใหม่เรียบร้อยแล้ว', 'success');
+        }
+
+        function getDiscountPctForCustomer(customerName) {
+            const { discountConfig } = window.getFirebaseData();
+            const defaultPct = discountConfig?.defaultPct ?? 25;
+            const cleanName = (customerName || '').trim();
+            if (cleanName && discountConfig?.byCustomer && discountConfig.byCustomer[cleanName] !== undefined) {
+                return parseFloat(discountConfig.byCustomer[cleanName]);
+            }
+            return parseFloat(defaultPct);
+        }
+
+        function syncRecorderCustomerDiscount() {
+            const customer = document.getElementById('customer-note').value.trim();
+            const { discountConfig } = window.getFirebaseData();
+            const defaultPct = discountConfig?.defaultPct ?? 25;
+            const sourceLabel = document.getElementById('recorder-disc-source-label');
+            const discInput = document.getElementById('customer-discount-pct');
+
+            if (customer && discountConfig?.byCustomer && discountConfig.byCustomer[customer] !== undefined) {
+                discInput.value = discountConfig.byCustomer[customer];
+                if (sourceLabel) sourceLabel.textContent = `เรทเฉพาะคุณ${customer} (${discountConfig.byCustomer[customer]}%)`;
+            } else {
+                discInput.value = defaultPct;
+                if (sourceLabel) sourceLabel.textContent = `เรทมาตรฐานเจ้ามือ (${defaultPct}%)`;
+            }
+        }
+
+        function saveDefaultDiscount() {
+            const val = parseFloat(document.getElementById('dealer-default-discount-input').value);
+            if (isNaN(val) || val < 0 || val > 100) {
+                return showToast('กรุณาระบุ % ส่วนลดระหว่าง 0 - 100', 'warning');
+            }
+            const { discountConfig } = window.getFirebaseData();
+            window.atomicUpdateMeta({
+                discountConfig: {
+                    defaultPct: val,
+                    byCustomer: discountConfig?.byCustomer || {}
+                }
+            });
+            showToast(`อัปเดตส่วนลดมาตรฐานเป็น ${val}% เรียบร้อย`, 'success');
+        }
+
+        function addCustomerSpecificDiscount() {
+            const name = document.getElementById('cust-disc-name').value.trim();
+            const pct = parseFloat(document.getElementById('cust-disc-pct').value);
+            if (!name || isNaN(pct) || pct < 0 || pct > 100) {
+                return showToast('กรุณากรอกชื่อคนส่งโพยและ % ส่วนลดให้ถูกต้อง', 'warning');
+            }
+            const { discountConfig } = window.getFirebaseData();
+            const nextByCustomer = { ...(discountConfig?.byCustomer || {}), [name]: pct };
+            window.atomicUpdateMeta({
+                discountConfig: {
+                    defaultPct: discountConfig?.defaultPct ?? 25,
+                    byCustomer: nextByCustomer
+                }
+            });
+            document.getElementById('cust-disc-name').value = '';
+            document.getElementById('cust-disc-pct').value = '';
+            showToast(`กำหนดส่วนลดคุณ${name} = ${pct}% เรียบร้อย`, 'success');
+        }
+
+        function removeCustomerSpecificDiscount(name) {
+            const { discountConfig } = window.getFirebaseData();
+            const nextByCustomer = { ...(discountConfig?.byCustomer || {}) };
+            delete nextByCustomer[name];
+            window.atomicUpdateMeta({
+                discountConfig: {
+                    defaultPct: discountConfig?.defaultPct ?? 25,
+                    byCustomer: nextByCustomer
+                }
+            });
+            showToast(`ลบส่วนลดเฉพาะคุณ${name} แล้ว`, 'info');
+        }
+
+        function renderCustomerDiscountsList() {
+            const listEl = document.getElementById('customer-discounts-list');
+            if (!listEl) return;
+            const { discountConfig } = window.getFirebaseData();
+            const entries = Object.entries(discountConfig?.byCustomer || {});
+            if (entries.length === 0) {
+                listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-3">ยังไม่มีการกำหนดส่วนลดแยกตามรายชื่อ</div>';
+                return;
+            }
+            listEl.innerHTML = entries.map(([name, pct]) => `
+                <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2 rounded-xl border text-xs">
+                    <span class="font-bold text-slate-800">👤 ${escapeHtml(name)}</span>
+                    <div class="flex items-center gap-3">
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold number-font">ลด ${pct}%</span>
+                        <button type="button" onclick="removeCustomerSpecificDiscount('${escapeHtml(name)}')" class="text-rose-500 font-bold hover:underline">ลบ</button>
+                    </div>
+                </div>
+            `).join('');
         }
 
         function switchAppMode(mode) {
@@ -795,9 +1264,10 @@
         }
 
         function switchDealerSubTab(subtab) {
-            ['risk', 'limits', 'rates', 'payout', 'report'].forEach(t => {
+            ['risk', 'limits', 'rates', 'payout', 'security', 'report'].forEach(t => {
                 const isMatch = (t === subtab);
-                document.getElementById(`dlr-panel-${t}`).classList.toggle('hidden', !isMatch);
+                const panel = document.getElementById(`dlr-panel-${t}`);
+                if (panel) panel.classList.toggle('hidden', !isMatch);
                 const btn = document.getElementById(`dlr-subtab-${t}`);
                 if (btn) {
                     if (isMatch) {
@@ -813,7 +1283,7 @@
         function toggleDealerCloseStatus() {
             const { isDealerClosed } = window.getFirebaseData();
             const nextState = !isDealerClosed;
-            window.setFirebaseData(null, null, null, null, null, null, nextState, undefined);
+            window.atomicUpdateMeta({ isDealerClosed: nextState });
             showToast(nextState ? '🔴 ปิดรับแทงแล้ว' : '🟢 เปิดรับแทงปกติ', nextState ? 'warning' : 'success');
         }
 
@@ -866,7 +1336,7 @@
             });
 
             if (added === 0) return showToast('กรุณาระบุตัวเลข 1-3 หลัก', 'warning');
-            window.setFirebaseData(null, null, null, null, null, null, undefined, undefined, undefined, nextList);
+            window.atomicUpdateMeta({ bigBossSpecialNumbers: nextList });
             document.getElementById('boss-limit-numbers').value = '';
             showToast('บันทึกเลขอั้นเฉพาะหน้าเจ้าใหญ่เรียบร้อย', 'success');
         }
@@ -893,7 +1363,7 @@
             const { bigBossSpecialNumbers } = window.getFirebaseData();
             const nextList = [...(bigBossSpecialNumbers || [])];
             nextList.splice(i, 1);
-            window.setFirebaseData(null, null, null, null, null, null, undefined, undefined, undefined, nextList);
+            window.atomicUpdateMeta({ bigBossSpecialNumbers: nextList });
             showToast('ลบเลขอั้นเจ้าใหญ่แล้ว', 'info');
         }
 
@@ -917,6 +1387,10 @@
 
         function insertAmount(inputId, amt, btnId) {
             insertText(inputId, ' ' + amt, btnId);
+        }
+
+        function createUniqueId() {
+            return Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 6);
         }
 
         function parseSmartText(rawText, customer, discountPct, forcedType = 'auto') {
@@ -975,11 +1449,11 @@
                 }
 
                 if ((detectedType === '3ตัวตรงโต๊ด' || (forcedType === 'auto' && hasSecondAmt && len === 3)) && len === 3) {
-                    if (amt1 > 0) results.push({ id: Math.random().toString(36).substr(2, 9), number: num, type: '3ตัวตรง', amount: amt1, customer, discountPct, sentToDealer: false });
-                    if (amt2 > 0) results.push({ id: Math.random().toString(36).substr(2, 9), number: num, type: '3ตัวโต๊ด', amount: amt2, customer, discountPct, sentToDealer: false });
+                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: '3ตัวตรง', amount: amt1, customer, discountPct, sentToDealer: false });
+                    if (amt2 > 0) results.push({ id: createUniqueId(), number: num, type: '3ตัวโต๊ด', amount: amt2, customer, discountPct, sentToDealer: false });
                 } else if ((detectedType === '2ตัวบนล่าง' || (forcedType === 'auto' && hasSecondAmt && len === 2)) && len === 2) {
-                    if (amt1 > 0) results.push({ id: Math.random().toString(36).substr(2, 9), number: num, type: '2ตัวบน', amount: amt1, customer, discountPct, sentToDealer: false });
-                    if (amt2 > 0) results.push({ id: Math.random().toString(36).substr(2, 9), number: num, type: '2ตัวล่าง', amount: amt2, customer, discountPct, sentToDealer: false });
+                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: '2ตัวบน', amount: amt1, customer, discountPct, sentToDealer: false });
+                    if (amt2 > 0) results.push({ id: createUniqueId(), number: num, type: '2ตัวล่าง', amount: amt2, customer, discountPct, sentToDealer: false });
                 } else {
                     let finalType = '2ตัวบน';
                     if (len === 3) finalType = '3ตัวตรง';
@@ -987,7 +1461,7 @@
                     if (detectedType.includes('ล่าง')) finalType = len === 2 ? '2ตัวล่าง' : (len === 1 ? 'วิ่งล่าง' : '3ตัวล่าง');
                     if (detectedType.includes('โต๊ด')) finalType = '3ตัวโต๊ด';
 
-                    if (amt1 > 0) results.push({ id: Math.random().toString(36).substr(2, 9), number: num, type: finalType, amount: amt1, customer, discountPct, sentToDealer: false });
+                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: finalType, amount: amt1, customer, discountPct, sentToDealer: false });
                 }
             });
 
@@ -1003,7 +1477,9 @@
             const rawText = document.getElementById('smart-input').value.trim();
             if (!rawText) return;
             const customer = document.getElementById('customer-note').value.trim() || 'ทั่วไป';
-            const discPct = parseFloat(document.getElementById('customer-discount-pct').value) || 0;
+            // ใช้ส่วนลดที่เจ้ามือกำหนดเท่านั้น
+            const discPct = getDiscountPctForCustomer(customer);
+            document.getElementById('customer-discount-pct').value = discPct;
             const forcedType = document.getElementById('quick-bet-type').value;
 
             const parsed = parseSmartText(rawText, customer, discPct, forcedType);
@@ -1026,12 +1502,10 @@
             }
 
             if (parsed.length > 0) {
-                const { entries } = window.getFirebaseData();
-                const newEntries = [...parsed.reverse(), ...entries];
-                window.setFirebaseData(newEntries, null, null, null, null, null, undefined, undefined);
+                window.atomicAddEntries(parsed);
                 document.getElementById('smart-input').value = '';
                 clearInputBox('smart-input', 'clear-input-btn');
-                showToast(`เพิ่มสำเร็จ ${parsed.length} รายการ (อัปเดตหน้าเจ้ามือทันที)`, 'success');
+                showToast(`เพิ่มสำเร็จ ${parsed.length} รายการ (ไม่ทับข้อมูลเครื่องอื่น)`, 'success');
             } else {
                 showToast('⚠️ รูปแบบการพิมพ์ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'warning');
             }
@@ -1040,8 +1514,7 @@
         function sendEntriesToDealer() {
             const { entries } = window.getFirebaseData();
             if (entries.length === 0) return showToast('ไม่มีรายการโพยให้ส่ง', 'warning');
-            entries.forEach(e => e.sentToDealer = true);
-            window.setFirebaseData(entries, null, null, null, null, null, undefined, undefined);
+            window.atomicMarkAllEntriesSent();
             showToast('ยืนยันส่งโพยเข้าสู่หน้าเจ้ามือเรียบร้อย', 'success');
         }
 
@@ -1068,18 +1541,15 @@
                     return;
                 }
 
-                item.number = num;
-                item.amount = amt;
-                window.setFirebaseData(entries, null, null, null, null, null, undefined, undefined);
+                const updated = { ...item, number: num, amount: amt };
+                window.atomicUpdateEntry(updated);
                 toggleModal('edit-modal', false);
                 showToast('แก้ไขรายการสำเร็จ', 'success');
             }
         }
 
         function deleteEntry(id) {
-            const { entries } = window.getFirebaseData();
-            const newEntries = entries.filter(e => e.id !== id);
-            window.setFirebaseData(newEntries, null, null, null, null, null, undefined, undefined);
+            window.atomicDeleteEntry(id);
             showToast('ลบรายการแล้ว', 'info');
         }
 
@@ -1089,13 +1559,14 @@
             const autoRev = document.getElementById('auto-reverse-limit').checked;
             const autoTwoUpDown = document.getElementById('auto-twoupdown-limit').checked;
             const { specialNumbers } = window.getFirebaseData();
+            const nextList = [...specialNumbers];
 
             rawNums.forEach(num => {
                 if (/^\d{1,3}$/.test(num)) {
-                    const idx = specialNumbers.findIndex(r => r.number === num);
-                    if(idx >= 0) specialNumbers.splice(idx, 1);
+                    const idx = nextList.findIndex(r => r.number === num);
+                    if(idx >= 0) nextList.splice(idx, 1);
 
-                    specialNumbers.push({ 
+                    nextList.push({ 
                         number: num, 
                         status, 
                         baseNumber: num,
@@ -1106,7 +1577,7 @@
                 }
             });
 
-            window.setFirebaseData(null, specialNumbers, null, null, null, null, undefined, undefined);
+            window.atomicUpdateMeta({ specialNumbers: nextList });
             document.getElementById('new-limit-numbers').value = '';
             showToast('บันทึกเลขอั้นเรียบร้อย', 'success');
         }
@@ -1129,8 +1600,9 @@
 
         window.deleteSpecialRule = function(i) {
             const { specialNumbers } = window.getFirebaseData();
-            specialNumbers.splice(i, 1);
-            window.setFirebaseData(null, specialNumbers, null, null, null, null, undefined, undefined);
+            const nextList = [...specialNumbers];
+            nextList.splice(i, 1);
+            window.atomicUpdateMeta({ specialNumbers: nextList });
             showToast('ลบเลขอั้นแล้ว', 'info');
         }
 
@@ -1141,7 +1613,7 @@
                 '2ตัว': parseInt(document.getElementById('rate-2updown').value) || 0,
                 'วิ่ง': parseInt(document.getElementById('rate-run').value) || 0
             };
-            window.setFirebaseData(null, null, null, rates, null, null, undefined, undefined);
+            window.atomicUpdateMeta({ payoutRates: rates });
         }
 
         function saveBossRates() {
@@ -1151,7 +1623,7 @@
                 '2ตัว': parseInt(document.getElementById('boss-rate-2updown').value) || 0,
                 'วิ่ง': parseInt(document.getElementById('boss-rate-run').value) || 0
             };
-            window.setFirebaseData(null, null, null, null, rates, null, undefined, undefined);
+            window.atomicUpdateMeta({ bossRates: rates });
         }
 
         function saveBossLimitRates() {
@@ -1161,12 +1633,12 @@
                 '2ตัว': parseInt(document.getElementById('boss-limit-rate-2updown').value) || 0,
                 'วิ่ง': parseInt(document.getElementById('boss-limit-rate-run').value) || 0
             };
-            window.setFirebaseData(null, null, null, null, null, null, undefined, undefined, undefined, undefined, limitRates);
+            window.atomicUpdateMeta({ bossLimitRates: limitRates });
         }
 
         function saveMaxPayoutBudget() {
             const val = Math.max(0, parseInt(document.getElementById('max-payout-budget').value) || 0);
-            window.setFirebaseData(null, null, null, null, null, null, undefined, undefined, val);
+            window.atomicUpdateMeta({ maxPayoutBudget: val });
         }
 
         function getCalculatedPresets() {
@@ -1387,7 +1859,7 @@
                 'วิ่งบน': parseInt(document.getElementById('limit-runup').value) || 0,
                 'วิ่งล่าง': parseInt(document.getElementById('limit-rundown').value) || 0
             };
-            window.setFirebaseData(null, null, limits, null, null, null, undefined, undefined);
+            window.atomicUpdateMeta({ maxLimits: limits });
         }
 
         function applyKeepAllPreset() {
@@ -1400,7 +1872,7 @@
                 'วิ่งบน': 999999,
                 'วิ่งล่าง': 999999
             };
-            window.setFirebaseData(null, null, keepAllLimits, null, null, null, undefined, undefined);
+            window.atomicUpdateMeta({ maxLimits: keepAllLimits });
             showToast('🔒 ตั้งค่า "รับเองทั้งหมด (ไม่ตัดส่ง)" เรียบร้อย', 'success');
         }
 
@@ -1418,7 +1890,7 @@
                 'วิ่งบน': 0,
                 'วิ่งล่าง': 0
             };
-            window.setFirebaseData(null, null, newLimits, null, null, null, undefined, undefined);
+            window.atomicUpdateMeta({ maxLimits: newLimits });
             showToast(`ปรับเพดานเป็น "${chosen.label}" เรียบร้อย`, 'success');
         }
 
@@ -1487,6 +1959,26 @@
             };
         }
 
+        function checkEntryWin(entry, win3Top, win2Top, win2Bottom, payoutRates) {
+            let rate = 0;
+            if (entry.type === '3ตัวตรง' && entry.number === win3Top) rate = payoutRates['3ตัวตรง'];
+            else if (entry.type === '3ตัวโต๊ด' && isTodMatch(entry.number, win3Top)) rate = payoutRates['3ตัวโต๊ด'];
+            else if (entry.type === '2ตัวบน' && entry.number === win2Top) rate = payoutRates['2ตัว'];
+            else if (entry.type === '2ตัวล่าง' && entry.number === win2Bottom) rate = payoutRates['2ตัว'];
+            else if (entry.type === 'วิ่งบน' && win3Top.includes(entry.number)) rate = payoutRates['วิ่ง'];
+            else if (entry.type === 'วิ่งล่าง' && win2Bottom.includes(entry.number)) rate = payoutRates['วิ่ง'];
+
+            if (rate <= 0) return null;
+            const restriction = checkNumberRestriction(entry.number, entry.type);
+            const isHalf = (restriction === 'half');
+            const finalRate = isHalf ? (rate / 2) : rate;
+            return {
+                isHalf,
+                rate: finalRate,
+                prize: entry.amount * finalRate
+            };
+        }
+
         function calculateWinnersAndProfit() {
             const rawTop = document.getElementById('res-top3').value.trim();
             const rawBottom2 = document.getElementById('res-bottom2').value.trim();
@@ -1494,7 +1986,18 @@
 
             const win3Top = rawTop.slice(-3);
             const win2Top = rawTop.slice(-2);
-            const { payoutRates, entries } = window.getFirebaseData();
+            const { payoutRates, entries, lottoDate } = window.getFirebaseData();
+
+            // บันทึกผลรางวัลขึ้นฐานข้อมูลกลางเพื่อให้หน้าคนจดโพยเห็นทันที
+            window.atomicUpdateMeta({
+                announcedResult: {
+                    win3Top,
+                    win2Top,
+                    win2Bottom: rawBottom2,
+                    lottoDate,
+                    updatedAt: Date.now()
+                }
+            });
 
             const { rows } = computeRiskAggregates();
             const riskMap = {};
@@ -1518,23 +2021,12 @@
 
                 totalKeptInAll += custKeptAmt;
 
-                let rate = 0;
-                if (e.type === '3ตัวตรง' && e.number === win3Top) rate = payoutRates['3ตัวตรง'];
-                else if (e.type === '3ตัวโต๊ด' && isTodMatch(e.number, win3Top)) rate = payoutRates['3ตัวโต๊ด'];
-                else if (e.type === '2ตัวบน' && e.number === win2Top) rate = payoutRates['2ตัว'];
-                else if (e.type === '2ตัวล่าง' && e.number === rawBottom2) rate = payoutRates['2ตัว'];
-                else if (e.type === 'วิ่งบน' && win3Top.includes(e.number)) rate = payoutRates['วิ่ง'];
-                else if (e.type === 'วิ่งล่าง' && rawBottom2.includes(e.number)) rate = payoutRates['วิ่ง'];
-
-                if (rate > 0) {
-                    const restriction = checkNumberRestriction(e.number, e.type);
-                    const isHalf = (restriction === 'half');
-                    const finalRate = isHalf ? (rate / 2) : rate;
-
-                    const totalCustomerPrize = e.amount * finalRate;
+                const winInfo = checkEntryWin(e, win3Top, win2Top, rawBottom2, payoutRates);
+                if (winInfo) {
+                    const totalCustomerPrize = winInfo.prize;
                     grandTotalPrizeAll += totalCustomerPrize;
 
-                    const dealerSharePrize = custKeptAmt * finalRate;
+                    const dealerSharePrize = custKeptAmt * winInfo.rate;
                     dealerPayOwnPrize += dealerSharePrize;
 
                     const custName = e.customer || 'ทั่วไป';
@@ -1545,8 +2037,8 @@
                         number: e.number,
                         type: e.type,
                         rawAmount: e.amount,
-                        rate: finalRate,
-                        isHalf,
+                        rate: winInfo.rate,
+                        isHalf: winInfo.isHalf,
                         prize: totalCustomerPrize
                     });
                     customerDetails[custName].totalPrize += totalCustomerPrize;
@@ -1604,7 +2096,60 @@
                     </div>
                 `).join('');
             }
-            showToast('คำนวณผลรางวัลและกำไรสุทธิเรียบร้อย', 'success');
+            showToast('คำนวณผลรางวัลและส่งผลขึ้นหน้าคนจดเรียบร้อย', 'success');
+        }
+
+        function renderRecorderWinnersBanner() {
+            const banner = document.getElementById('recorder-winners-banner');
+            if (!banner) return;
+            const { announcedResult, entries, payoutRates } = window.getFirebaseData();
+
+            if (!announcedResult || !announcedResult.win3Top || !announcedResult.win2Bottom) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            banner.classList.remove('hidden');
+            document.getElementById('rec-result-date-text').textContent = formatThaiDate(announcedResult.lottoDate);
+            document.getElementById('rec-win-3top').textContent = announcedResult.win3Top;
+            document.getElementById('rec-win-2top').textContent = announcedResult.win2Top || announcedResult.win3Top.slice(-2);
+            document.getElementById('rec-win-2bottom').textContent = announcedResult.win2Bottom;
+
+            const listBox = document.getElementById('recorder-winners-list');
+            const winningItems = [];
+            let totalWinSum = 0;
+
+            entries.forEach(e => {
+                const winInfo = checkEntryWin(e, announcedResult.win3Top, announcedResult.win2Top || announcedResult.win3Top.slice(-2), announcedResult.win2Bottom, payoutRates);
+                if (winInfo) {
+                    winningItems.push({ ...e, ...winInfo });
+                    totalWinSum += winInfo.prize;
+                }
+            });
+
+            if (winningItems.length === 0) {
+                listBox.innerHTML = `<div class="bg-white/80 rounded-2xl p-3 text-slate-600 text-center">ยังไม่มีรายการโพยที่ถูกรางวัลในงวดนี้</div>`;
+            } else {
+                listBox.innerHTML = `
+                    <div class="flex justify-between items-center bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-bold">
+                        <span>🎉 พบรายการที่ถูกรางวัลทั้งหมด ${winningItems.length} รายการ</span>
+                        <span class="number-font text-sm">รวมเงินรางวัล: ${totalWinSum.toLocaleString('th-TH')} ฿</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                        ${winningItems.map(w => `
+                            <div class="bg-white border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex justify-between items-center shadow-sm">
+                                <div>
+                                    <span class="font-extrabold text-emerald-800 number-font text-sm">${w.number}</span>
+                                    <span class="text-slate-600 ml-1">(${w.type})</span>
+                                    <span class="text-sky-700 bg-sky-50 px-2 py-0.5 rounded-lg ml-1">👤 ${escapeHtml(w.customer || 'ทั่วไป')}</span>
+                                    <div class="text-[11px] text-slate-500 mt-0.5">แทง ${w.amount.toLocaleString('th-TH')} บ. ${w.isHalf ? '(จ่ายครึ่ง)' : ''}</div>
+                                </div>
+                                <div class="font-extrabold text-emerald-700 number-font text-sm">+${w.prize.toLocaleString('th-TH')} ฿</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
         }
 
         function calculateBossPayout() {
@@ -1685,38 +2230,36 @@
 
         function autoImportCutoffToBigBoss() {
             const { rows } = computeRiskAggregates();
-            const { bigBossItems } = window.getFirebaseData();
-            let addedCount = 0;
+            const toAdd = [];
 
             rows.forEach(r => {
                 if (r.autoExcess > 0) {
-                    bigBossItems.push({
-                        id: Math.random().toString(36).substr(2, 9),
+                    toAdd.push({
+                        id: createUniqueId(),
                         number: r.number,
                         type: r.type,
                         amount: r.autoExcess,
                         fromAutoCutoff: true
                     });
-                    addedCount++;
                 }
             });
 
-            if (addedCount === 0) {
+            if (toAdd.length === 0) {
                 showToast('ไม่มีรายการใหม่ที่จะส่งเจ้าใหญ่ (ส่งครบแล้ว)', 'info');
                 return;
             }
 
-            window.setFirebaseData(null, null, null, null, null, bigBossItems, undefined, undefined);
-            showToast(`ส่งยอดใหม่เข้าเจ้าใหญ่สำเร็จ ${addedCount} รายการ`, 'success');
+            window.atomicAddBigBossItems(toAdd);
+            showToast(`ส่งยอดใหม่เข้าเจ้าใหญ่สำเร็จ ${toAdd.length} รายการ`, 'success');
         }
 
         function addManualBigBossItemFromDealer() {
             const raw = document.getElementById('dealer-bigboss-input').value.trim();
             if (!raw) return;
             const parsed = parseSmartText(raw, 'เจ้าใหญ่', 0, 'auto');
-            const { bigBossItems } = window.getFirebaseData();
-            parsed.forEach(p => bigBossItems.push({ id: p.id, number: p.number, type: p.type, amount: p.amount }));
-            window.setFirebaseData(null, null, null, null, null, bigBossItems, undefined, undefined);
+            if (parsed.length === 0) return;
+            const items = parsed.map(p => ({ id: p.id, number: p.number, type: p.type, amount: p.amount }));
+            window.atomicAddBigBossItems(items);
             document.getElementById('dealer-bigboss-input').value = '';
             clearInputBox('dealer-bigboss-input', 'clear-dealer-bb-btn');
             showToast('ส่งรายการเข้าหน้าเจ้าใหญ่ & ตัดยอดออกแล้ว', 'success');
@@ -1970,9 +2513,7 @@
         }
 
         window.deleteBigBossItemById = function(id) {
-            const { bigBossItems } = window.getFirebaseData();
-            const newBigBoss = bigBossItems.filter(i => i.id !== id);
-            window.setFirebaseData(null, null, null, null, null, newBigBoss, undefined, undefined);
+            window.atomicDeleteBigBossItem(id);
             showToast('ลบรายการแล้ว', 'info');
         }
 
@@ -2066,13 +2607,25 @@
         }
 
         function refreshAllViews() {
-            const { entries, isDealerClosed, bigBossItems, lottoDate, maxLimits, payoutRates, bossRates, bossLimitRates, maxPayoutBudget } = window.getFirebaseData();
+            const { entries, isDealerClosed, lottoDate, maxLimits, payoutRates, bossRates, bossLimitRates, maxPayoutBudget, securityConfig, discountConfig, announcedResult } = window.getFirebaseData();
             const formattedDate = formatThaiDate(lottoDate);
 
             document.getElementById('lotto-date-picker').value = lottoDate;
             document.getElementById('banner-date-text').textContent = formattedDate;
             document.getElementById('table-date-text').textContent = formattedDate;
             document.getElementById('max-payout-budget').value = maxPayoutBudget ?? 250000;
+
+            // อัปเดตช่องตั้งค่ารหัสผ่านและ % ส่วนลด
+            const dealerPinInput = document.getElementById('dealer-pin-input');
+            const bossPinInput = document.getElementById('boss-pin-input');
+            if (dealerPinInput && document.activeElement !== dealerPinInput) dealerPinInput.value = securityConfig?.dealerPin || '1234';
+            if (bossPinInput && document.activeElement !== bossPinInput) bossPinInput.value = securityConfig?.bossPin || '5678';
+
+            const defaultDiscInput = document.getElementById('dealer-default-discount-input');
+            if (defaultDiscInput && document.activeElement !== defaultDiscInput) defaultDiscInput.value = discountConfig?.defaultPct ?? 25;
+            syncRecorderCustomerDiscount();
+            renderCustomerDiscountsList();
+            renderRecorderWinnersBanner();
 
             document.getElementById('limit-2up').value = maxLimits['2ตัวบน'] ?? 1000;
             document.getElementById('limit-2down').value = maxLimits['2ตัวล่าง'] ?? 1000;
@@ -2150,7 +2703,8 @@
             const custMap = {};
             entries.forEach(e => {
                 const name = e.customer || 'ทั่วไป';
-                if (!custMap[name]) custMap[name] = { total: 0, discPct: e.discountPct || 0, sent: e.sentToDealer };
+                const currentDisc = getDiscountPctForCustomer(name);
+                if (!custMap[name]) custMap[name] = { total: 0, discPct: currentDisc, sent: e.sentToDealer };
                 custMap[name].total += e.amount;
             });
 
@@ -2166,10 +2720,10 @@
                     return `
                         <div class="bg-slate-50 p-4 rounded-2xl border space-y-2 relative">
                             <div class="flex justify-between items-center">
-                                <span class="font-bold text-purple-950">${name}</span>
+                                <span class="font-bold text-purple-950">${escapeHtml(name)}</span>
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">ลด ${data.discPct}%</span>
-                                    <button onclick="copyCustomerSummary('${name}', ${data.total}, ${data.discPct}, ${netToDealer})" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[10px] font-bold shadow flex items-center gap-1" title="คัดลอกยอดของลูกค้ารายนี้">
+                                    <button onclick="copyCustomerSummary('${escapeHtml(name)}', ${data.total}, ${data.discPct}, ${netToDealer})" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[10px] font-bold shadow flex items-center gap-1" title="คัดลอกยอดของลูกค้ารายนี้">
                                         <i class="fa-regular fa-copy"></i> คัดลอก
                                     </button>
                                 </div>
@@ -2235,20 +2789,26 @@
                 empty.classList.remove('hidden');
             } else {
                 empty.classList.add('hidden');
-                tbody.innerHTML = filteredEntries.map((item) => `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="py-3 px-4 font-bold number-font">
-                            ${item.number} 
-                            <span class="text-xs text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-lg ml-1.5 font-normal border border-sky-100">${item.customer}</span>
-                        </td>
-                        <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 font-medium">${item.type}</span></td>
-                        <td class="py-3 px-4 text-right font-bold number-font">${item.amount.toLocaleString('th-TH')}</td>
-                        <td class="py-3 px-4 text-center space-x-1">
-                            <button onclick="openEditModal('${item.id}')" class="text-teal-600 hover:text-teal-800 font-semibold text-xs bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-xl transition">แก้ไข</button>
-                            <button onclick="deleteEntry('${item.id}')" class="text-rose-600 hover:text-rose-800 font-semibold text-xs bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-xl transition">ลบ</button>
-                        </td>
-                    </tr>
-                `).join('');
+                tbody.innerHTML = filteredEntries.map((item) => {
+                    const winInfo = (announcedResult && announcedResult.win3Top && announcedResult.win2Bottom)
+                        ? checkEntryWin(item, announcedResult.win3Top, announcedResult.win2Top || announcedResult.win3Top.slice(-2), announcedResult.win2Bottom, payoutRates)
+                        : null;
+                    return `
+                        <tr class="${winInfo ? 'bg-emerald-50/90' : 'hover:bg-slate-50'} transition">
+                            <td class="py-3 px-4 font-bold number-font">
+                                ${item.number}
+                                ${winInfo ? `<span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full ml-1">🎉 ถูก +${winInfo.prize.toLocaleString('th-TH')} ฿</span>` : ''}
+                                <span class="text-xs text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-lg ml-1.5 font-normal border border-sky-100">${escapeHtml(item.customer)}</span>
+                            </td>
+                            <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 font-medium">${item.type}</span></td>
+                            <td class="py-3 px-4 text-right font-bold number-font">${item.amount.toLocaleString('th-TH')}</td>
+                            <td class="py-3 px-4 text-center space-x-1">
+                                <button onclick="openEditModal('${item.id}')" class="text-teal-600 hover:text-teal-800 font-semibold text-xs bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-xl transition">แก้ไข</button>
+                                <button onclick="deleteEntry('${item.id}')" class="text-rose-600 hover:text-rose-800 font-semibold text-xs bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-xl transition">ลบ</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
             }
 
             renderDealerRiskTable();
@@ -2271,8 +2831,8 @@
         }
 
         function confirmClearAll() {
-            if (confirm('ต้องการล้างข้อมูลทั้งหมดหรือไม่?')) {
-                window.setFirebaseData([], [], { '2ตัวบน': 1000, '2ตัวล่าง': 1000, '3ตัวตรง': 500, '3ตัวโต๊ด': 500, '3ตัวล่าง': 500, 'วิ่งบน': 5000, 'วิ่งล่าง': 5000 }, { '3ตัวตรง': 500, '3ตัวโต๊ด': 100, '2ตัว': 70, 'วิ่ง': 3 }, { '3ตัวตรง': 500, '3ตัวโต๊ด': 100, '2ตัว': 70, 'วิ่ง': 3 }, [], false, '2026-11-16', 250000, [], { '3ตัวตรง': 250, '3ตัวโต๊ด': 50, '2ตัว': 35, 'วิ่ง': 2 });
+            if (confirm('ยืนยันการล้างข้อมูลโพยและเลขอั้นทั้งหมดของงวดนี้หรือไม่? (รหัสผ่านและส่วนลดจะยังอยู่)')) {
+                window.resetAllDatabase();
                 showToast('ล้างข้อมูลเรียบร้อย', 'info');
             }
         }
@@ -2305,6 +2865,14 @@
         window.syncSheetName = syncSheetName;
         window.saveSingleBigBossSheetAsImage = saveSingleBigBossSheetAsImage;
         window.saveAllBigBossSheetsAsImages = saveAllBigBossSheetsAsImages;
+        window.requestProtectedAction = requestProtectedAction;
+        window.submitAuthModal = submitAuthModal;
+        window.togglePasswordVisibility = togglePasswordVisibility;
+        window.saveSecurityPins = saveSecurityPins;
+        window.saveDefaultDiscount = saveDefaultDiscount;
+        window.addCustomerSpecificDiscount = addCustomerSpecificDiscount;
+        window.removeCustomerSpecificDiscount = removeCustomerSpecificDiscount;
+        window.syncRecorderCustomerDiscount = syncRecorderCustomerDiscount;
     </script>
 </body>
 </html>
