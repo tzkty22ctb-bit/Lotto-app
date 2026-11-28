@@ -26,14 +26,14 @@
             font-size: 14px;
             color: #0f172a;
         }
-        .sheet-num-red {
-            color: #dc2626;
+        .sheet-num-black {
+            color: #0f172a;
             font-weight: 800;
             font-size: 16px;
             line-height: 1.1;
         }
-        .sheet-amt-red {
-            color: #dc2626;
+        .sheet-amt-black {
+            color: #0f172a;
             font-weight: 700;
             font-size: 15px;
             line-height: 1.1;
@@ -505,18 +505,21 @@
             </div>
         </section>
 
-        <!-- แผ่นโพยส่งเจ้าใหญ่แบบตาราง 3 คอลัมน์ (ไม่รวมเลขซ้ำ + บันทึกเป็นรูปภาพได้) -->
+        <!-- แผ่นโพยส่งเจ้าใหญ่แบบตาราง 3 คอลัมน์ (จับคู่ บน-ล่าง บรรทัดเดียวกัน ไม่รวมซ้ำ + แยกแผ่นอัตโนมัติ) -->
         <div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
             <div class="p-5 border-b bg-slate-50 flex justify-between items-center flex-wrap gap-3">
-                <div>
+                <div class="space-y-2">
                     <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-table-columns text-indigo-600"></i> แผ่นโพยส่งเจ้าใหญ่ (แยกตามลำดับส่ง ไม่รวมเลขซ้ำ)
+                        <i class="fa-solid fa-table-columns text-indigo-600"></i> แผ่นโพยส่งเจ้าใหญ่ (จับคู่ บน-ล่าง บรรทัดเดียว ไม่รวมซ้ำ)
                     </h4>
-                    <p class="text-[11px] text-slate-500 mt-0.5">จัดรูปแบบตามใบโพยมาตรฐาน 3 ช่อง (3 ตัวบน ตรง/โต๊ด | 2 ตัว บน/ล่าง) ตัวเลขสีแดงชัดดูง่าย</p>
+                    <div class="flex items-center gap-2">
+                        <label for="bigboss-sheet-name-input" class="text-xs font-bold text-slate-700">ชื่อบนหัวแผ่น:</label>
+                        <input type="text" id="bigboss-sheet-name-input" oninput="syncSheetName(this.value)" placeholder="พิมพ์ชื่อผู้ส่ง / เจ้าใหญ่..." class="px-3 py-1.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 bg-white focus:outline-none focus:border-indigo-600 w-56">
+                    </div>
                 </div>
                 <div class="flex gap-2 flex-wrap">
-                    <button onclick="saveBigBossSheetAsImage()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
-                        <i class="fa-solid fa-image"></i> บันทึกรูปแผ่นโพย (.png)
+                    <button onclick="saveAllBigBossSheetsAsImages()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-images"></i> บันทึกรูปทุกแผ่น (.png)
                     </button>
                     <button onclick="copyBigBossSlip()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
                         <i class="fa-regular fa-copy"></i> คัดลอกบิลข้อความ
@@ -524,28 +527,9 @@
                 </div>
             </div>
 
-            <!-- พื้นที่จับภาพแผ่นโพย -->
-            <div class="p-4 sm:p-6 bg-slate-100/80 overflow-x-auto">
-                <div id="bigboss-sheet-capture" class="bg-white p-5 sm:p-7 mx-auto shadow-md border border-slate-300 min-w-[780px] max-w-[960px]">
-                    <!-- แถวหัวกระดาษ: ซ้าย = งวดประจำวันที่ | กลาง = ช่องใส่ชื่อ | ขวา = ว่าง -->
-                    <div class="grid grid-cols-3 items-center pb-3 mb-3 border-b-2 border-slate-800 gap-3">
-                        <div class="text-sm font-bold text-slate-900">
-                            งวดประจำวันที่: <span id="sheet-date-text" class="font-extrabold text-slate-900 number-font">--/--/----</span>
-                        </div>
-                        <div class="flex items-center justify-center gap-2">
-                            <span class="text-sm font-bold text-slate-900 whitespace-nowrap">ชื่อ:</span>
-                            <input type="text" id="bigboss-sheet-name" placeholder="ใส่ชื่อ..." class="w-full max-w-[210px] px-3 py-1 border-b-2 border-slate-700 text-sm font-bold text-slate-900 bg-transparent focus:outline-none focus:border-rose-600">
-                        </div>
-                        <div></div>
-                    </div>
-
-                    <div id="bigboss-sheet-grid" class="grid grid-cols-3 gap-3">
-                        <!-- ตาราง 3 คอลัมน์ใหญ่จะถูกสร้างโดย JavaScript -->
-                    </div>
-
-                    <!-- ส่วนแสดงเลขวิ่ง (ถ้ามี) -->
-                    <div id="bigboss-sheet-run-box" class="hidden mt-3 pt-2.5 border-t border-slate-400 text-sm text-rose-600 font-bold number-font"></div>
-                </div>
+            <!-- พื้นที่แสดงแผ่นโพยทั้งหมด (แผ่นที่ 1, แผ่นที่ 2, ...) -->
+            <div id="bigboss-sheets-container" class="p-4 sm:p-6 bg-slate-100/80 overflow-x-auto space-y-8">
+                <!-- แผ่นโพยแต่ละแผ่นจะถูกสร้างโดย JavaScript -->
             </div>
         </div>
 
@@ -1673,15 +1657,21 @@
             showToast('ส่งรายการเข้าหน้าเจ้าใหญ่ & ตัดยอดออกแล้ว', 'success');
         }
 
+        function syncSheetName(val) {
+            document.querySelectorAll('.sheet-name-display').forEach(el => {
+                el.textContent = val;
+            });
+        }
+
         function buildSheetColumnHtml(headers, rows, totalRows) {
             let bodyHtml = '';
             for (let i = 0; i < totalRows; i++) {
                 const r = rows[i] || { c1: '', c2: '', c3: '' };
                 bodyHtml += `
                     <tr>
-                        <td class="number-font sheet-num-red w-1/3">${r.c1}</td>
-                        <td class="number-font sheet-amt-red w-1/3">${r.c2}</td>
-                        <td class="number-font sheet-amt-red w-1/3">${r.c3}</td>
+                        <td class="number-font sheet-num-black w-1/3">${r.c1}</td>
+                        <td class="number-font sheet-amt-black w-1/3">${r.c2}</td>
+                        <td class="number-font sheet-amt-black w-1/3">${r.c3}</td>
                     </tr>
                 `;
             }
@@ -1699,11 +1689,8 @@
             `;
         }
 
-        function renderBigBossSheet(items, lottoDate) {
-            const formattedDate = formatThaiDate(lottoDate);
-            const dateEl = document.getElementById('sheet-date-text');
-            if (dateEl) dateEl.textContent = formattedDate;
-
+        // จับคู่ ตรง-โต๊ด และ บน-ล่าง ของเลขเดียวกันให้อยู่บรรทัดเดียวกัน โดยไม่รวมยอดซ้ำ
+        function pairBigBossRows(items) {
             const threeRows = [];
             const twoRows = [];
             const runItems = [];
@@ -1711,69 +1698,173 @@
             items.forEach(item => {
                 const amtStr = item.amount.toLocaleString('th-TH');
                 if (item.type === '3ตัวตรง') {
-                    threeRows.push({ c1: item.number, c2: amtStr, c3: '' });
+                    const pairRow = threeRows.find(r => !r.isBottom && r.c1 === item.number && r.c2 === '' && r.c3 !== '');
+                    if (pairRow) {
+                        pairRow.c2 = amtStr;
+                    } else {
+                        threeRows.push({ c1: item.number, c2: amtStr, c3: '' });
+                    }
                 } else if (item.type === '3ตัวโต๊ด') {
-                    threeRows.push({ c1: item.number, c2: '', c3: amtStr });
+                    const pairRow = threeRows.find(r => !r.isBottom && r.c1 === item.number && r.c3 === '' && r.c2 !== '');
+                    if (pairRow) {
+                        pairRow.c3 = amtStr;
+                    } else {
+                        threeRows.push({ c1: item.number, c2: '', c3: amtStr });
+                    }
                 } else if (item.type === '3ตัวล่าง') {
-                    threeRows.push({ c1: `${item.number}(ล่าง)`, c2: amtStr, c3: '' });
+                    threeRows.push({ c1: `${item.number}(ล่าง)`, c2: amtStr, c3: '', isBottom: true });
                 } else if (item.type === '2ตัวบน') {
-                    twoRows.push({ c1: item.number, c2: amtStr, c3: '' });
+                    const pairRow = twoRows.find(r => r.c1 === item.number && r.c2 === '' && r.c3 !== '');
+                    if (pairRow) {
+                        pairRow.c2 = amtStr;
+                    } else {
+                        twoRows.push({ c1: item.number, c2: amtStr, c3: '' });
+                    }
                 } else if (item.type === '2ตัวล่าง') {
-                    twoRows.push({ c1: item.number, c2: '', c3: amtStr });
+                    const pairRow = twoRows.find(r => r.c1 === item.number && r.c3 === '' && r.c2 !== '');
+                    if (pairRow) {
+                        pairRow.c3 = amtStr;
+                    } else {
+                        twoRows.push({ c1: item.number, c2: '', c3: amtStr });
+                    }
                 } else {
                     runItems.push(`${item.number} (${item.type}) = ${amtStr}`);
                 }
             });
 
-            const rowCount = Math.max(30, threeRows.length, Math.ceil(twoRows.length / 2));
-            const twoCol1 = twoRows.slice(0, rowCount);
-            const twoCol2 = twoRows.slice(rowCount, rowCount * 2);
-
-            const gridEl = document.getElementById('bigboss-sheet-grid');
-            if (gridEl) {
-                gridEl.innerHTML =
-                    buildSheetColumnHtml(['3 ตัวบน', 'ตรง', 'โต๊ด'], threeRows, rowCount) +
-                    buildSheetColumnHtml(['2 ตัว', 'บน', 'ล่าง'], twoCol1, rowCount) +
-                    buildSheetColumnHtml(['2 ตัว', 'บน', 'ล่าง'], twoCol2, rowCount);
-            }
-
-            const runBox = document.getElementById('bigboss-sheet-run-box');
-            if (runBox) {
-                if (runItems.length > 0) {
-                    runBox.classList.remove('hidden');
-                    runBox.innerHTML = `<span class="text-slate-900">เลขวิ่ง:</span> ${runItems.join(' , ')}`;
-                } else {
-                    runBox.classList.add('hidden');
-                    runBox.innerHTML = '';
-                }
-            }
+            return { threeRows, twoRows, runItems };
         }
 
-        function saveBigBossSheetAsImage() {
-            const captureEl = document.getElementById('bigboss-sheet-capture');
+        function renderBigBossSheets(items, lottoDate) {
+            const container = document.getElementById('bigboss-sheets-container');
+            if (!container) return;
+
+            const formattedDate = formatThaiDate(lottoDate);
+            const currentName = (document.getElementById('bigboss-sheet-name-input')?.value || '');
+            const { threeRows, twoRows, runItems } = pairBigBossRows(items);
+
+            const ROWS_PER_COL = 30;
+            const TWO_PER_PAGE = ROWS_PER_COL * 2; // 60 บรรทัดต่อแผ่น (คอลัมน์กลาง 30 + คอลัมน์ขวา 30)
+            const totalPages = Math.max(
+                1,
+                Math.ceil(threeRows.length / ROWS_PER_COL),
+                Math.ceil(twoRows.length / TWO_PER_PAGE)
+            );
+
+            let allPagesHtml = '';
+            for (let p = 0; p < totalPages; p++) {
+                const pageNum = p + 1;
+                const pageThree = threeRows.slice(p * ROWS_PER_COL, (p + 1) * ROWS_PER_COL);
+                const pageTwoStart = p * TWO_PER_PAGE;
+                const twoCol1 = twoRows.slice(pageTwoStart, pageTwoStart + ROWS_PER_COL);
+                const twoCol2 = twoRows.slice(pageTwoStart + ROWS_PER_COL, pageTwoStart + TWO_PER_PAGE);
+
+                const isLastPage = (p === totalPages - 1);
+                const runHtml = (isLastPage && runItems.length > 0)
+                    ? `<div class="mt-3 pt-2.5 border-t border-slate-400 text-sm text-slate-900 font-bold number-font">เลขวิ่ง: ${runItems.join(' , ')}</div>`
+                    : '';
+
+                allPagesHtml += `
+                    <div class="space-y-2">
+                        <div class="flex justify-between items-center max-w-[960px] mx-auto px-1">
+                            <span class="text-xs font-bold text-slate-600">แผ่นที่ ${pageNum} จาก ${totalPages}</span>
+                            <button type="button" onclick="saveSingleBigBossSheetAsImage(${pageNum})" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-image"></i> บันทึกรูปแผ่นที่ ${pageNum}
+                            </button>
+                        </div>
+                        <div id="bigboss-sheet-capture-${pageNum}" class="bg-white p-5 sm:p-7 mx-auto shadow-md border border-slate-300 min-w-[780px] max-w-[960px]">
+                            <div class="grid grid-cols-3 items-center pb-3 mb-3 border-b-2 border-slate-800 gap-3">
+                                <div class="text-sm font-bold text-slate-900">
+                                    งวดประจำวันที่: <span class="font-extrabold text-slate-900 number-font">${formattedDate}</span>
+                                </div>
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <span class="text-sm font-bold text-slate-900 whitespace-nowrap">ชื่อ:</span>
+                                    <span class="sheet-name-display inline-block min-w-[150px] border-b-2 border-slate-800 px-2 pb-0.5 text-sm font-extrabold text-slate-900 text-center">${escapeHtml(currentName)}</span>
+                                </div>
+                                <div class="text-right text-sm font-extrabold text-slate-900">
+                                    แผ่นที่ ${pageNum}
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                                ${buildSheetColumnHtml(['3 ตัวบน', 'ตรง', 'โต๊ด'], pageThree, ROWS_PER_COL)}
+                                ${buildSheetColumnHtml(['2 ตัว', 'บน', 'ล่าง'], twoCol1, ROWS_PER_COL)}
+                                ${buildSheetColumnHtml(['2 ตัว', 'บน', 'ล่าง'], twoCol2, ROWS_PER_COL)}
+                            </div>
+
+                            ${runHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = allPagesHtml;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function saveSingleBigBossSheetAsImage(pageNum) {
+            const captureEl = document.getElementById(`bigboss-sheet-capture-${pageNum}`);
             if (!captureEl) return;
             if (typeof html2canvas === 'undefined') {
                 return showToast('กำลังโหลดเครื่องมือสร้างรูปภาพ กรุณาลองอีกครั้ง', 'warning');
             }
-            showToast('กำลังสร้างรูปภาพแผ่นโพย...', 'info');
+            showToast(`กำลังบันทึกรูปแผ่นที่ ${pageNum}...`, 'info');
             html2canvas(captureEl, {
                 scale: 2,
                 backgroundColor: '#ffffff',
                 useCORS: true
             }).then(canvas => {
                 const { lottoDate } = window.getFirebaseData();
-                const sheetName = (document.getElementById('bigboss-sheet-name')?.value || '').trim();
+                const sheetName = (document.getElementById('bigboss-sheet-name-input')?.value || '').trim();
                 const safeName = sheetName ? `_${sheetName.replace(/[^\w\u0E00-\u0E7F-]/g, '_')}` : '';
                 const link = document.createElement('a');
-                link.download = `BigBoss_Sheet${safeName}_${lottoDate || 'lotto'}.png`;
+                link.download = `BigBoss_Sheet_P${pageNum}${safeName}_${lottoDate || 'lotto'}.png`;
                 link.href = canvas.toDataURL('image/png');
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                showToast('บันทึกรูปภาพแผ่นโพยเรียบร้อย', 'success');
+                showToast(`บันทึกรูปแผ่นที่ ${pageNum} เรียบร้อย`, 'success');
             }).catch(() => {
                 showToast('เกิดข้อผิดพลาดในการสร้างรูปภาพ', 'error');
             });
+        }
+
+        async function saveAllBigBossSheetsAsImages() {
+            if (typeof html2canvas === 'undefined') {
+                return showToast('กำลังโหลดเครื่องมือสร้างรูปภาพ กรุณาลองอีกครั้ง', 'warning');
+            }
+            const sheets = document.querySelectorAll('[id^="bigboss-sheet-capture-"]');
+            if (sheets.length === 0) return;
+
+            showToast(`กำลังบันทึกรูปภาพทั้งหมด ${sheets.length} แผ่น...`, 'info');
+            const { lottoDate } = window.getFirebaseData();
+            const sheetName = (document.getElementById('bigboss-sheet-name-input')?.value || '').trim();
+            const safeName = sheetName ? `_${sheetName.replace(/[^\w\u0E00-\u0E7F-]/g, '_')}` : '';
+
+            for (let i = 0; i < sheets.length; i++) {
+                const pageNum = i + 1;
+                const canvas = await html2canvas(sheets[i], {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    useCORS: true
+                });
+                const link = document.createElement('a');
+                link.download = `BigBoss_Sheet_P${pageNum}${safeName}_${lottoDate || 'lotto'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                await new Promise(r => setTimeout(r, 250));
+            }
+            showToast(`บันทึกรูปครบทั้ง ${sheets.length} แผ่นเรียบร้อย`, 'success');
         }
 
         function renderBigBossView() {
@@ -1781,7 +1872,7 @@
             const { bigBossItems, lottoDate } = window.getFirebaseData();
             const discPct = parseFloat(document.getElementById('bigboss-discount-pct').value) || 0;
 
-            renderBigBossSheet(bigBossItems, lottoDate);
+            renderBigBossSheets(bigBossItems, lottoDate);
 
             let totalGross = 0;
             const tbody = document.getElementById('bigboss-tbody');
@@ -1801,9 +1892,9 @@
                 return `
                     <tr>
                         <td class="py-2.5 px-4 text-xs text-slate-400 number-font">${idx + 1}</td>
-                        <td class="py-2.5 px-4 font-bold text-rose-600 number-font">${item.number}</td>
+                        <td class="py-2.5 px-4 font-bold text-slate-900 number-font">${item.number}</td>
                         <td class="py-2.5 px-4 text-xs font-medium">${item.type}</td>
-                        <td class="py-2.5 px-4 text-right font-bold text-rose-600 number-font">${item.amount.toLocaleString('th-TH')}</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-slate-900 number-font">${item.amount.toLocaleString('th-TH')}</td>
                         <td class="py-2.5 px-4 text-right font-bold text-indigo-600 number-font">${netItem.toLocaleString('th-TH')}</td>
                         <td class="py-2.5 px-4 text-center"><button onclick="deleteBigBossItemById('${item.id}')" class="text-rose-500 text-xs font-bold hover:underline">ลบ</button></td>
                     </tr>
@@ -1824,7 +1915,7 @@
         function copyBigBossSlip() {
             const { bigBossItems, lottoDate } = window.getFirebaseData();
             if (bigBossItems.length === 0) return showToast('ไม่มีรายการส่งเจ้าใหญ่', 'warning');
-            const sheetName = (document.getElementById('bigboss-sheet-name')?.value || '').trim();
+            const sheetName = (document.getElementById('bigboss-sheet-name-input')?.value || '').trim();
 
             let total = 0;
             const lines = bigBossItems.map((item, i) => {
@@ -2146,7 +2237,9 @@
         window.saveMaxPayoutBudget = saveMaxPayoutBudget;
         window.addBigBossSpecialNumber = addBigBossSpecialNumber;
         window.saveBossLimitRates = saveBossLimitRates;
-        window.saveBigBossSheetAsImage = saveBigBossSheetAsImage;
+        window.syncSheetName = syncSheetName;
+        window.saveSingleBigBossSheetAsImage = saveSingleBigBossSheetAsImage;
+        window.saveAllBigBossSheetsAsImages = saveAllBigBossSheetsAsImages;
     </script>
 </body>
 </html>
