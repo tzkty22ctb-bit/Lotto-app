@@ -6,11 +6,26 @@
     <title>Smart Lotto Pro - ระบบจัดการหวยครบวงจร 3 ระดับ</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas สำหรับบันทึกรูปภาพแผ่นโพย -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }
         .number-font { font-family: 'Inter', 'Prompt', sans-serif; font-variant-numeric: tabular-nums; }
+        .lotto-sheet-table { border-collapse: collapse; width: 100%; }
+        .lotto-sheet-table th, .lotto-sheet-table td {
+            border: 1.5px solid #1e293b;
+            text-align: center;
+            height: 28px;
+            padding: 2px 4px;
+        }
+        .lotto-sheet-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            font-size: 13px;
+            color: #0f172a;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased pb-12">
@@ -478,6 +493,72 @@
             </div>
         </section>
 
+        <!-- แผ่นโพยส่งเจ้าใหญ่แบบตาราง 3 คอลัมน์ (ไม่รวมเลขซ้ำ + บันทึกเป็นรูปภาพได้) -->
+        <div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
+            <div class="p-5 border-b bg-slate-50 flex justify-between items-center flex-wrap gap-3">
+                <div>
+                    <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-table-columns text-indigo-600"></i> แผ่นโพยส่งเจ้าใหญ่ (แยกตามลำดับส่ง ไม่รวมเลขซ้ำ)
+                    </h4>
+                    <p class="text-[11px] text-slate-500 mt-0.5">จัดรูปแบบตามใบโพยมาตรฐาน 3 ช่อง (3 ตัวบน ตรง/โต๊ด | 2 ตัว บน/ล่าง) พร้อมบันทึกรูปส่งได้ทันที</p>
+                </div>
+                <div class="flex gap-2 flex-wrap">
+                    <button onclick="saveBigBossSheetAsImage()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-image"></i> บันทึกรูปแผ่นโพย (.png)
+                    </button>
+                    <button onclick="copyBigBossSlip()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                        <i class="fa-regular fa-copy"></i> คัดลอกบิลข้อความ
+                    </button>
+                </div>
+            </div>
+
+            <!-- พื้นที่จับภาพแผ่นโพย -->
+            <div class="p-4 sm:p-6 bg-slate-100/80 overflow-x-auto">
+                <div id="bigboss-sheet-capture" class="bg-white p-5 sm:p-7 mx-auto shadow-md border border-slate-300 min-w-[780px] max-w-[960px]">
+                    <div class="flex justify-between items-end pb-3 mb-3 border-b-2 border-slate-800">
+                        <div>
+                            <div class="text-base font-extrabold text-slate-900">ใบส่งยอดเจ้าใหญ่</div>
+                            <div class="text-xs text-slate-600">งวดประจำวันที่: <span id="sheet-date-text" class="font-bold text-slate-900 number-font">--/--/----</span></div>
+                        </div>
+                        <div class="text-right text-xs text-slate-700 space-y-0.5">
+                            <div>จำนวนรายการส่ง: <b id="sheet-item-count" class="number-font text-slate-900">0</b> รายการ</div>
+                            <div>ยอดส่งรวมเต็ม: <b id="sheet-gross-total" class="number-font text-slate-900 text-sm">0</b> บาท</div>
+                        </div>
+                    </div>
+
+                    <div id="bigboss-sheet-grid" class="grid grid-cols-3 gap-3">
+                        <!-- ตาราง 3 คอลัมน์ใหญ่จะถูกสร้างโดย JavaScript -->
+                    </div>
+
+                    <!-- ส่วนแสดงเลขวิ่ง (ถ้ามี) -->
+                    <div id="bigboss-sheet-run-box" class="hidden mt-3 pt-2.5 border-t border-slate-400 text-xs text-slate-800"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- จัดการรายการย่อยทีละรายการ (ไม่รวมเลขซ้ำ) -->
+        <div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
+            <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
+                <h4 class="font-bold text-slate-800 text-xs sm:text-sm">รายการย่อยที่ส่งเข้าเจ้าใหญ่ (เรียงตามลำดับส่ง ไม่รวมซ้ำ — กดลบเฉพาะรายการได้)</h4>
+            </div>
+            <div class="overflow-x-auto max-h-[360px] overflow-y-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase sticky top-0">
+                        <tr>
+                            <th class="py-3 px-4 w-14">#</th>
+                            <th class="py-3 px-4">ตัวเลข</th>
+                            <th class="py-3 px-4">ประเภท</th>
+                            <th class="py-3 px-4 text-right">ยอดส่ง</th>
+                            <th class="py-3 px-4 text-right">หลังหัก %</th>
+                            <th class="py-3 px-4 w-16 text-center">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bigboss-tbody" class="divide-y text-sm"></tbody>
+                </table>
+                <div id="bigboss-empty" class="py-12 text-center text-slate-400 text-sm">ยังไม่มีรายการส่งเจ้าใหญ่</div>
+            </div>
+        </div>
+
         <!-- ตั้งค่าอัตราจ่ายหน้าเจ้าใหญ่ -->
         <div class="bg-white rounded-3xl border p-6 shadow-sm space-y-4">
             <h3 class="text-base font-bold text-indigo-950 flex items-center gap-2">
@@ -550,22 +631,6 @@
                 <button onclick="calculateBossPayout()" class="py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow">คำนวณเงินรางวัลเจ้าใหญ่</button>
             </div>
             <div id="boss-payout-result-box" class="pt-2 text-xs text-slate-600 space-y-2"></div>
-        </div>
-
-        <div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
-            <div class="p-5 border-b bg-slate-50 flex justify-between items-center flex-wrap gap-3">
-                <h4 class="font-bold text-slate-800 text-sm">รายการที่ส่งเจ้าใหญ่ & สรุปเคลียร์เงิน (รวมยอดตัวที่ซ้ำกันอัตโนมัติ)</h4>
-                <button onclick="copyBigBossSlip()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">คัดลอกบิลส่งเจ้าใหญ่</button>
-            </div>
-            <div class="overflow-x-auto max-h-[460px] overflow-y-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase sticky top-0">
-                        <tr><th class="py-3.5 px-4">ตัวเลข</th><th class="py-3.5 px-4">ประเภท</th><th class="py-3.5 px-4 text-right">ยอดเต็มรวม</th><th class="py-3.5 px-4 text-right">หลังหัก %</th><th class="py-3.5 px-4 w-14 text-center">จัดการ</th></tr>
-                    </thead>
-                    <tbody id="bigboss-tbody" class="divide-y text-sm"></tbody>
-                </table>
-                <div id="bigboss-empty" class="py-16 text-center text-slate-400">ยังไม่มีรายการส่งเจ้าใหญ่</div>
-            </div>
         </div>
     </div>
 
@@ -1171,7 +1236,6 @@
             let totalCutoff = 0;
 
             const rows = Object.values(map).map(item => {
-                // หักยอดที่ส่งไปเจ้าใหญ่แล้วออก เหลือเฉพาะยอดใหม่ที่ยังไม่ถูกส่งไปเจ้าใหญ่
                 const unsentGross = Math.max(0, item.grossTotal - item.sentBoss);
                 const limit = maxLimits[item.type] ?? 1000;
 
@@ -1305,18 +1369,11 @@
             const derivedWin2Top = win3Top.slice(-2);
             const discPct = parseFloat(document.getElementById('bigboss-discount-pct')?.value) || 0;
 
-            const mergedBossMap = {};
-            bigBossItems.forEach(item => {
-                const key = `${item.number}|${item.type}`;
-                if (!mergedBossMap[key]) mergedBossMap[key] = { number: item.number, type: item.type, amount: 0 };
-                mergedBossMap[key].amount += item.amount;
-            });
-
             let totalGross = 0;
             let totalBossPayout = 0;
             const hitDetails = [];
 
-            Object.values(mergedBossMap).forEach(item => {
+            bigBossItems.forEach(item => {
                 totalGross += item.amount;
                 let normalRate = 0;
                 let limitRate = 0;
@@ -1603,25 +1660,127 @@
             showToast('ส่งรายการเข้าหน้าเจ้าใหญ่ & ตัดยอดออกแล้ว', 'success');
         }
 
-        function renderBigBossView() {
-            renderBigBossLimitsTable();
-            const { bigBossItems } = window.getFirebaseData();
-            const discPct = parseFloat(document.getElementById('bigboss-discount-pct').value) || 0;
-            
-            const mergedMap = {};
-            bigBossItems.forEach(item => {
-                const key = `${item.number}|${item.type}`;
-                if (!mergedMap[key]) mergedMap[key] = { number: item.number, type: item.type, amount: 0, originalIds: [] };
-                mergedMap[key].amount += item.amount;
-                mergedMap[key].originalIds.push(item.id);
+        function buildSheetColumnHtml(headers, rows, totalRows) {
+            let bodyHtml = '';
+            for (let i = 0; i < totalRows; i++) {
+                const r = rows[i] || { c1: '', c2: '', c3: '' };
+                bodyHtml += `
+                    <tr>
+                        <td class="font-bold number-font text-slate-900 text-sm w-1/3">${r.c1}</td>
+                        <td class="font-semibold number-font text-slate-800 text-xs w-1/3">${r.c2}</td>
+                        <td class="font-semibold number-font text-slate-800 text-xs w-1/3">${r.c3}</td>
+                    </tr>
+                `;
+            }
+            return `
+                <table class="lotto-sheet-table">
+                    <thead>
+                        <tr>
+                            <th class="w-1/3">${headers[0]}</th>
+                            <th class="w-1/3">${headers[1]}</th>
+                            <th class="w-1/3">${headers[2]}</th>
+                        </tr>
+                    </thead>
+                    <tbody>${bodyHtml}</tbody>
+                </table>
+            `;
+        }
+
+        function renderBigBossSheet(items, lottoDate) {
+            const formattedDate = formatThaiDate(lottoDate);
+            const dateEl = document.getElementById('sheet-date-text');
+            if (dateEl) dateEl.textContent = formattedDate;
+
+            const threeRows = [];
+            const twoRows = [];
+            const runItems = [];
+            let totalGross = 0;
+
+            items.forEach(item => {
+                totalGross += item.amount;
+                const amtStr = item.amount.toLocaleString('th-TH');
+                if (item.type === '3ตัวตรง') {
+                    threeRows.push({ c1: item.number, c2: amtStr, c3: '' });
+                } else if (item.type === '3ตัวโต๊ด') {
+                    threeRows.push({ c1: item.number, c2: '', c3: amtStr });
+                } else if (item.type === '3ตัวล่าง') {
+                    threeRows.push({ c1: `${item.number}(ล่าง)`, c2: amtStr, c3: '' });
+                } else if (item.type === '2ตัวบน') {
+                    twoRows.push({ c1: item.number, c2: amtStr, c3: '' });
+                } else if (item.type === '2ตัวล่าง') {
+                    twoRows.push({ c1: item.number, c2: '', c3: amtStr });
+                } else {
+                    runItems.push(`${item.number} (${item.type}) = ${amtStr}`);
+                }
             });
 
-            const mergedList = Object.values(mergedMap);
+            const countEl = document.getElementById('sheet-item-count');
+            const grossEl = document.getElementById('sheet-gross-total');
+            if (countEl) countEl.textContent = items.length.toLocaleString('th-TH');
+            if (grossEl) grossEl.textContent = totalGross.toLocaleString('th-TH');
+
+            // ค่าเริ่มต้น 30 แถวต่อคอลัมน์เหมือนแบบฟอร์มในภาพ และขยายอัตโนมัติถ้ามีรายการเกิน
+            const rowCount = Math.max(30, threeRows.length, Math.ceil(twoRows.length / 2));
+            const twoCol1 = twoRows.slice(0, rowCount);
+            const twoCol2 = twoRows.slice(rowCount, rowCount * 2);
+
+            const gridEl = document.getElementById('bigboss-sheet-grid');
+            if (gridEl) {
+                gridEl.innerHTML =
+                    buildSheetColumnHtml(['3 ตัวบน', 'ตรง', 'โต๊ด'], threeRows, rowCount) +
+                    buildSheetColumnHtml(['2 ตัว', 'บน', 'ล่าง'], twoCol1, rowCount) +
+                    buildSheetColumnHtml(['2 ตัว', 'บน', 'ล่าง'], twoCol2, rowCount);
+            }
+
+            const runBox = document.getElementById('bigboss-sheet-run-box');
+            if (runBox) {
+                if (runItems.length > 0) {
+                    runBox.classList.remove('hidden');
+                    runBox.innerHTML = `<span class="font-bold">เลขวิ่ง:</span> ${runItems.join(' , ')}`;
+                } else {
+                    runBox.classList.add('hidden');
+                    runBox.innerHTML = '';
+                }
+            }
+        }
+
+        function saveBigBossSheetAsImage() {
+            const captureEl = document.getElementById('bigboss-sheet-capture');
+            if (!captureEl) return;
+            if (typeof html2canvas === 'undefined') {
+                return showToast('กำลังโหลดเครื่องมือสร้างรูปภาพ กรุณาลองอีกครั้ง', 'warning');
+            }
+            showToast('กำลังสร้างรูปภาพแผ่นโพย...', 'info');
+            html2canvas(captureEl, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true
+            }).then(canvas => {
+                const { lottoDate } = window.getFirebaseData();
+                const link = document.createElement('a');
+                link.download = `BigBoss_Sheet_${lottoDate || 'lotto'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('บันทึกรูปภาพแผ่นโพยเรียบร้อย', 'success');
+            }).catch(() => {
+                showToast('เกิดข้อผิดพลาดในการสร้างรูปภาพ', 'error');
+            });
+        }
+
+        function renderBigBossView() {
+            renderBigBossLimitsTable();
+            const { bigBossItems, lottoDate } = window.getFirebaseData();
+            const discPct = parseFloat(document.getElementById('bigboss-discount-pct').value) || 0;
+
+            renderBigBossSheet(bigBossItems, lottoDate);
+
             let totalGross = 0;
             const tbody = document.getElementById('bigboss-tbody');
             const empty = document.getElementById('bigboss-empty');
 
-            if (mergedList.length === 0) {
+            if (bigBossItems.length === 0) {
                 tbody.innerHTML = '';
                 empty.classList.remove('hidden');
                 document.getElementById('bigboss-sum-gross').textContent = '0';
@@ -1629,16 +1788,17 @@
                 return;
             }
             empty.classList.add('hidden');
-            tbody.innerHTML = mergedList.map((item) => {
+            tbody.innerHTML = bigBossItems.map((item, idx) => {
                 totalGross += item.amount;
                 const netItem = item.amount - (item.amount * (discPct / 100));
                 return `
                     <tr>
-                        <td class="py-3 px-4 font-bold number-font">${item.number}</td>
-                        <td class="py-3 px-4 text-xs font-medium">${item.type}</td>
-                        <td class="py-3 px-4 text-right font-bold number-font">${item.amount.toLocaleString('th-TH')}</td>
-                        <td class="py-3 px-4 text-right font-bold text-indigo-600 number-font">${netItem.toLocaleString('th-TH')}</td>
-                        <td class="py-3 px-4 text-center"><button onclick="deleteBigBossGroup('${item.number}', '${item.type}')" class="text-rose-500 font-bold hover:underline">ลบ</button></td>
+                        <td class="py-2.5 px-4 text-xs text-slate-400 number-font">${idx + 1}</td>
+                        <td class="py-2.5 px-4 font-bold number-font">${item.number}</td>
+                        <td class="py-2.5 px-4 text-xs font-medium">${item.type}</td>
+                        <td class="py-2.5 px-4 text-right font-bold number-font">${item.amount.toLocaleString('th-TH')}</td>
+                        <td class="py-2.5 px-4 text-right font-bold text-indigo-600 number-font">${netItem.toLocaleString('th-TH')}</td>
+                        <td class="py-2.5 px-4 text-center"><button onclick="deleteBigBossItemById('${item.id}')" class="text-rose-500 text-xs font-bold hover:underline">ลบ</button></td>
                     </tr>
                 `;
             }).join('');
@@ -1647,9 +1807,9 @@
             document.getElementById('bigboss-sum-net').textContent = totalNet.toLocaleString('th-TH');
         }
 
-        window.deleteBigBossGroup = function(num, type) {
+        window.deleteBigBossItemById = function(id) {
             const { bigBossItems } = window.getFirebaseData();
-            const newBigBoss = bigBossItems.filter(i => !(i.number === num && i.type === type));
+            const newBigBoss = bigBossItems.filter(i => i.id !== id);
             window.setFirebaseData(null, null, null, null, null, newBigBoss, undefined, undefined);
             showToast('ลบรายการแล้ว', 'info');
         }
@@ -1658,15 +1818,8 @@
             const { bigBossItems, lottoDate } = window.getFirebaseData();
             if (bigBossItems.length === 0) return showToast('ไม่มีรายการส่งเจ้าใหญ่', 'warning');
 
-            const mergedMap = {};
-            bigBossItems.forEach(item => {
-                const key = `${item.number}|${item.type}`;
-                if (!mergedMap[key]) mergedMap[key] = { number: item.number, type: item.type, amount: 0 };
-                mergedMap[key].amount += item.amount;
-            });
-
             let total = 0;
-            const lines = Object.values(mergedMap).map((item, i) => {
+            const lines = bigBossItems.map((item, i) => {
                 total += item.amount;
                 return `${i + 1}. [${item.number}] ${item.type} = ${item.amount.toLocaleString('th-TH')} บ.`;
             });
@@ -1982,6 +2135,7 @@
         window.saveMaxPayoutBudget = saveMaxPayoutBudget;
         window.addBigBossSpecialNumber = addBigBossSpecialNumber;
         window.saveBossLimitRates = saveBossLimitRates;
+        window.saveBigBossSheetAsImage = saveBigBossSheetAsImage;
     </script>
 </body>
 </html>
