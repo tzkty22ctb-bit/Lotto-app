@@ -334,10 +334,15 @@
                         <h3 class="text-base font-bold text-purple-950">ตั้งเพดานรับสู้สูงสุด (Max Limit ต่อตัวเลข)</h3>
                         <p class="text-xs text-slate-500">กำหนดกรอบจ่ายสูงสุดที่รับไหว แล้วกดเลือกพรีเซ็ตตามระดับความเสี่ยง หรือกรอกตัวเลขเองได้ทันที</p>
                     </div>
-                    <div class="flex items-center gap-2 bg-purple-50 border-2 border-purple-200 px-3.5 py-2 rounded-2xl">
-                        <label for="max-payout-budget" class="text-xs font-bold text-purple-900 whitespace-nowrap">กรอบจ่ายสูงสุด:</label>
-                        <input type="number" id="max-payout-budget" value="250000" step="10000" oninput="saveMaxPayoutBudget()" class="w-28 px-2.5 py-1 bg-white border border-purple-300 rounded-xl text-sm font-extrabold text-purple-950 text-right number-font focus:outline-none focus:border-purple-600">
-                        <span class="text-xs font-bold text-purple-900">฿</span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="applyKeepAllPreset()" class="px-3.5 py-2 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-lock"></i> รับเองทั้งหมด (ไม่ตัดส่ง)
+                        </button>
+                        <div class="flex items-center gap-2 bg-purple-50 border-2 border-purple-200 px-3.5 py-2 rounded-2xl">
+                            <label for="max-payout-budget" class="text-xs font-bold text-purple-900 whitespace-nowrap">กรอบจ่ายสูงสุด:</label>
+                            <input type="number" id="max-payout-budget" value="250000" step="10000" oninput="saveMaxPayoutBudget()" class="w-28 px-2.5 py-1 bg-white border border-purple-300 rounded-xl text-sm font-extrabold text-purple-950 text-right number-font focus:outline-none focus:border-purple-600">
+                            <span class="text-xs font-bold text-purple-900">฿</span>
+                        </div>
                     </div>
                 </div>
 
@@ -1268,7 +1273,6 @@
             return { rows, totalKept, totalCutoff };
         }
 
-        // ตรวจสอบความสมดุลของยอดรับรวม vs ยอดรับสู้ + ยอดรอส่งเจ้าใหญ่ + ยอดส่งเจ้าใหญ่แล้ว
         function renderDealerAuditCheck(totalGross, totalKept, totalCutoff) {
             const banner = document.getElementById('dealer-audit-banner');
             const textEl = document.getElementById('audit-balance-text');
@@ -1384,6 +1388,20 @@
                 'วิ่งล่าง': parseInt(document.getElementById('limit-rundown').value) || 0
             };
             window.setFirebaseData(null, null, limits, null, null, null, undefined, undefined);
+        }
+
+        function applyKeepAllPreset() {
+            const keepAllLimits = {
+                '2ตัวบน': 999999,
+                '2ตัวล่าง': 999999,
+                '3ตัวตรง': 999999,
+                '3ตัวโต๊ด': 999999,
+                '3ตัวล่าง': 999999,
+                'วิ่งบน': 999999,
+                'วิ่งล่าง': 999999
+            };
+            window.setFirebaseData(null, null, keepAllLimits, null, null, null, undefined, undefined);
+            showToast('🔒 ตั้งค่า "รับเองทั้งหมด (ไม่ตัดส่ง)" เรียบร้อย', 'success');
         }
 
         function applyRiskPreset(presetName) {
@@ -2280,6 +2298,7 @@
         window.copyCustomerSummary = copyCustomerSummary;
         window.copyBossPayoutSummary = copyBossPayoutSummary;
         window.applyRiskPreset = applyRiskPreset;
+        window.applyKeepAllPreset = applyKeepAllPreset;
         window.saveMaxPayoutBudget = saveMaxPayoutBudget;
         window.addBigBossSpecialNumber = addBigBossSpecialNumber;
         window.saveBossLimitRates = saveBossLimitRates;
