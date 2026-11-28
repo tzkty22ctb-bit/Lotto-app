@@ -223,7 +223,7 @@
                 <div class="mt-1 flex items-baseline gap-1.5"><span id="dlr-sum-total" class="text-3xl font-extrabold number-font text-amber-300">0</span><span class="text-purple-200 text-xs">บาท</span></div>
                 <div class="mt-2 pt-2 border-t border-white/10 flex justify-between text-xs">
                     <span class="text-emerald-300">รับเอง(สู้): <strong id="dlr-sum-kept" class="number-font">0</strong></span>
-                    <span class="text-rose-300">ส่งเจ้าใหญ่: <strong id="dlr-sum-cutoff" class="number-font">0</strong></span>
+                    <span class="text-rose-300">รอส่งเจ้าใหญ่: <strong id="dlr-sum-cutoff" class="number-font">0</strong></span>
                 </div>
             </div>
             <div class="bg-white rounded-3xl p-4 border shadow-sm"><div class="text-xs text-slate-400">2 ตัวบน</div><div id="dlr-sum-2up" class="text-lg font-bold number-font mt-1">0</div></div>
@@ -238,7 +238,7 @@
             <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
                 <i class="fa-solid fa-pen-to-square text-purple-600"></i> ช่องกรอกเลขส่งเจ้าใหญ่จากหน้าเจ้ามือ (Smart Format)
             </h3>
-            <p class="text-xs text-slate-500">พิมพ์หรือวางโพยส่งเจ้าใหญ่เพื่อหักออกจากยอดรับรวม เหลือเป็นยอดรับเอง (สู้)</p>
+            <p class="text-xs text-slate-500">พิมพ์หรือวางโพยส่งเจ้าใหญ่เพื่อหักออกจากยอดที่รอส่ง เหลือเป็นยอดรับเอง (สู้)</p>
             
             <div class="relative">
                 <textarea id="dealer-bigboss-input" rows="3" class="w-full border-2 border-purple-200 rounded-2xl p-4 text-sm focus:border-purple-600 resize-none number-font" placeholder="เช่น 674=50*50 หรือ 675=100"></textarea>
@@ -351,7 +351,7 @@
             <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
                 <table class="w-full text-left border-collapse">
                     <thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase">
-                        <tr><th class="py-3.5 px-4">ตัวเลข</th><th class="py-3.5 px-4">ประเภท</th><th class="py-3.5 px-4 text-right">ยอดรับทั้งหมด</th><th class="py-3.5 px-4 text-right text-emerald-700">รับเอง (สู้)</th><th class="py-3.5 px-4 text-right text-rose-700">ส่งเจ้าใหญ่</th></tr>
+                        <tr><th class="py-3.5 px-4">ตัวเลข</th><th class="py-3.5 px-4">ประเภท</th><th class="py-3.5 px-4 text-right">ยอดรับทั้งหมด</th><th class="py-3.5 px-4 text-right text-emerald-700">รับเอง (สู้)</th><th class="py-3.5 px-4 text-right text-rose-700">รอส่งเจ้าใหญ่</th></tr>
                     </thead>
                     <tbody id="dlr-risk-tbody" class="divide-y text-sm"></tbody>
                 </table>
@@ -954,7 +954,7 @@
                 window.setFirebaseData(newEntries, null, null, null, null, null, undefined, undefined);
                 document.getElementById('smart-input').value = '';
                 clearInputBox('smart-input', 'clear-input-btn');
-                showToast(`เพิ่มสำเร็จ ${parsed.length} รายการ`, 'success');
+                showToast(`เพิ่มสำเร็จ ${parsed.length} รายการ (อัปเดตหน้าเจ้ามือทันที)`, 'success');
             } else {
                 showToast('⚠️ รูปแบบการพิมพ์ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'warning');
             }
@@ -965,7 +965,7 @@
             if (entries.length === 0) return showToast('ไม่มีรายการโพยให้ส่ง', 'warning');
             entries.forEach(e => e.sentToDealer = true);
             window.setFirebaseData(entries, null, null, null, null, null, undefined, undefined);
-            showToast('ส่งโพยเข้าสู่หน้าเจ้ามือเรียบร้อย', 'success');
+            showToast('ยืนยันส่งโพยเข้าสู่หน้าเจ้ามือเรียบร้อย', 'success');
         }
 
         function openEditModal(id) {
@@ -1148,8 +1148,7 @@
                         number: e.number,
                         type: e.type,
                         grossTotal: 0,
-                        manualSentBoss: 0,
-                        autoPulledBoss: 0
+                        sentBoss: 0
                     };
                 }
                 map[key].grossTotal += e.amount;
@@ -1162,40 +1161,36 @@
                         number: bb.number,
                         type: bb.type,
                         grossTotal: 0,
-                        manualSentBoss: 0,
-                        autoPulledBoss: 0
+                        sentBoss: 0
                     };
                 }
-                if (bb.fromAutoCutoff) {
-                    map[key].autoPulledBoss += bb.amount;
-                } else {
-                    map[key].manualSentBoss += bb.amount;
-                }
+                map[key].sentBoss += bb.amount;
             });
 
             let totalKept = 0;
             let totalCutoff = 0;
 
             const rows = Object.values(map).map(item => {
-                const remainingAfterManualSend = Math.max(0, item.grossTotal - item.manualSentBoss);
+                // หักยอดที่ส่งไปเจ้าใหญ่แล้วออก เหลือเฉพาะยอดใหม่ที่ยังไม่ถูกส่งไปเจ้าใหญ่
+                const unsentGross = Math.max(0, item.grossTotal - item.sentBoss);
                 const limit = maxLimits[item.type] ?? 1000;
 
-                const kept = Math.min(remainingAfterManualSend, limit);
-                const rawExcess = Math.max(0, remainingAfterManualSend - limit);
-                const autoExcess = Math.max(0, rawExcess - item.autoPulledBoss);
-                const cutoff = autoExcess;
+                const kept = Math.min(unsentGross, limit);
+                const newCutoff = Math.max(0, unsentGross - limit);
 
                 totalKept += kept;
-                totalCutoff += cutoff;
+                totalCutoff += newCutoff;
 
                 return {
                     number: item.number,
                     type: item.type,
                     total: item.grossTotal,
+                    sentBoss: item.sentBoss,
+                    unsentGross,
                     limit,
                     kept,
-                    cutoff,
-                    autoExcess
+                    cutoff: newCutoff,
+                    autoExcess: newCutoff
                 };
             }).sort((a, b) => b.total - a.total);
 
@@ -1400,10 +1395,10 @@
 
             entries.forEach(e => {
                 const key = `${e.number}|${e.type}`;
-                const riskInfo = riskMap[key] || { total: e.amount, kept: e.amount, cutoff: 0 };
-                
-                const totalForThisNum = riskInfo.total || 1;
-                const ratio = e.amount / totalForThisNum;
+                const riskInfo = riskMap[key] || { total: e.amount, unsentGross: e.amount, kept: e.amount, cutoff: 0 };
+
+                const unsentPool = riskInfo.unsentGross ?? riskInfo.total ?? 1;
+                const ratio = unsentPool > 0 ? Math.min(1, e.amount / unsentPool) : 0;
                 const custKeptAmt = riskInfo.kept * ratio;
 
                 totalKeptInAll += custKeptAmt;
@@ -1588,12 +1583,12 @@
             });
 
             if (addedCount === 0) {
-                showToast('ไม่มีรายการเกินเพดานใหม่ให้ดึง (ดึงครบแล้ว)', 'info');
+                showToast('ไม่มีรายการใหม่ที่จะส่งเจ้าใหญ่ (ส่งครบแล้ว)', 'info');
                 return;
             }
 
             window.setFirebaseData(null, null, null, null, null, bigBossItems, undefined, undefined);
-            showToast(`ดึงยอดเกินเพดานส่งเจ้าใหญ่สำเร็จ ${addedCount} รายการ`, 'success');
+            showToast(`ส่งยอดใหม่เข้าเจ้าใหญ่สำเร็จ ${addedCount} รายการ`, 'success');
         }
 
         function addManualBigBossItemFromDealer() {
@@ -1605,7 +1600,7 @@
             window.setFirebaseData(null, null, null, null, null, bigBossItems, undefined, undefined);
             document.getElementById('dealer-bigboss-input').value = '';
             clearInputBox('dealer-bigboss-input', 'clear-dealer-bb-btn');
-            showToast('ส่งรายการเข้าหน้าเจ้าใหญ่ & หักออกจากยอดรับแล้ว', 'success');
+            showToast('ส่งรายการเข้าหน้าเจ้าใหญ่ & ตัดยอดออกแล้ว', 'success');
         }
 
         function renderBigBossView() {
@@ -1700,7 +1695,7 @@
                 `===================================`,
                 `• ยอดรับโพยรวมทั้งหมด: ${totalGross.toLocaleString('th-TH')} บาท`,
                 `• ยอดรับเอง (สู้ความเสี่ยง): ${totalKept.toLocaleString('th-TH')} บาท`,
-                `• ยอดส่งตัดเจ้าใหญ่: ${totalCutoff.toLocaleString('th-TH')} บาท`,
+                `• ยอดรอส่งตัดเจ้าใหญ่ (ยอดใหม่): ${totalCutoff.toLocaleString('th-TH')} บาท`,
                 `• จำนวนรายการโพยทั้งหมด: ${entries.length} รายการ`,
                 `• จำนวนรายการส่งเจ้าใหญ่: ${bigBossItems.length} รายการ`,
                 `===================================`,
