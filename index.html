@@ -238,6 +238,16 @@
          2. หน้าเจ้ามือ
          ===================================================================== -->
     <div id="page-dealer" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
+        <!-- แถบเช็กสมดุลยอด (Audit Check) -->
+        <div id="dealer-audit-banner" class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div class="flex items-center gap-2 font-bold text-emerald-900">
+                <i class="fa-solid fa-shield-check text-emerald-600 text-sm"></i>
+                <span>Audit Check:</span>
+                <span id="audit-balance-text" class="font-normal">กำลังตรวจสอบความสมดุลยอด...</span>
+            </div>
+            <span id="audit-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-200 text-emerald-950">สมดุล</span>
+        </div>
+
         <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             <div class="col-span-2 sm:col-span-4 lg:col-span-2 bg-gradient-to-br from-purple-900 to-slate-900 rounded-3xl p-5 text-white shadow-lg flex flex-col justify-between">
                 <div class="flex justify-between items-center">
@@ -1258,6 +1268,35 @@
             return { rows, totalKept, totalCutoff };
         }
 
+        // ตรวจสอบความสมดุลของยอดรับรวม vs ยอดรับสู้ + ยอดรอส่งเจ้าใหญ่ + ยอดส่งเจ้าใหญ่แล้ว
+        function renderDealerAuditCheck(totalGross, totalKept, totalCutoff) {
+            const banner = document.getElementById('dealer-audit-banner');
+            const textEl = document.getElementById('audit-balance-text');
+            const pillEl = document.getElementById('audit-status-pill');
+            if (!banner || !textEl || !pillEl) return;
+
+            const { bigBossItems } = window.getFirebaseData();
+            let totalSentBoss = 0;
+            bigBossItems.forEach(b => { totalSentBoss += b.amount; });
+
+            const accountedTotal = totalKept + totalCutoff + totalSentBoss;
+            const diff = accountedTotal - totalGross;
+
+            if (diff === 0) {
+                banner.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm';
+                textEl.className = 'font-normal text-emerald-900 number-font';
+                textEl.innerHTML = `ยอดรับรวม <b>${totalGross.toLocaleString('th-TH')}</b> = รับเอง <b>${totalKept.toLocaleString('th-TH')}</b> + รอส่ง <b>${totalCutoff.toLocaleString('th-TH')}</b> + ส่งเจ้าใหญ่แล้ว <b>${totalSentBoss.toLocaleString('th-TH')}</b>`;
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-200 text-emerald-950';
+                pillEl.textContent = '✓ สมดุล';
+            } else {
+                banner.className = 'bg-rose-50 border border-rose-300 rounded-2xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm';
+                textEl.className = 'font-semibold text-rose-900 number-font';
+                textEl.innerHTML = `ยอดรับรวม <b>${totalGross.toLocaleString('th-TH')}</b> | รับเอง <b>${totalKept.toLocaleString('th-TH')}</b> + รอส่ง <b>${totalCutoff.toLocaleString('th-TH')}</b> + ส่งเจ้าใหญ่แล้ว <b>${totalSentBoss.toLocaleString('th-TH')}</b> (ต่างกัน <b>${diff > 0 ? '+' : ''}${diff.toLocaleString('th-TH')}</b> ฿ — อาจคีย์ส่งเจ้าใหญ่เกินยอดรับบางเลข)`;
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-200 text-rose-950';
+                pillEl.textContent = '⚠ ยอดไม่สมดุล';
+            }
+        }
+
         function renderRiskBudgetAlert(rows) {
             const box = document.getElementById('risk-budget-alert-box');
             if (!box) return;
@@ -1313,6 +1352,10 @@
             document.getElementById('dlr-sum-cutoff').textContent = totalCutoff.toLocaleString('th-TH');
             document.getElementById('dealer-alert-dot').classList.toggle('hidden', totalCutoff === 0);
             renderRiskBudgetAlert(rows);
+
+            let totalGross = 0;
+            rows.forEach(r => { totalGross += r.total; });
+            renderDealerAuditCheck(totalGross, totalKept, totalCutoff);
 
             const tbody = document.getElementById('dlr-risk-tbody');
             if (rows.length === 0) {
@@ -1511,6 +1554,9 @@
                   `</div>`
                 : '';
 
+            const payoutDiff = Math.round(grandTotalPrizeAll) - (Math.round(dealerPayOwnPrize) + Math.round(grandTotalBossPrize));
+            const payoutAuditLine = `<div class="pt-1.5 mt-1.5 border-t border-purple-200/80 flex items-center justify-between gap-2"><span>• Audit ยอดรางวัลรวมเทียบจ่ายเอง + เจ้าใหญ่: <b>${Math.round(grandTotalPrizeAll).toLocaleString('th-TH')}</b> เทียบ <b>${(Math.round(dealerPayOwnPrize) + Math.round(grandTotalBossPrize)).toLocaleString('th-TH')}</b></span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${payoutDiff === 0 ? 'bg-emerald-200 text-emerald-950' : 'bg-amber-200 text-amber-950'}">${payoutDiff === 0 ? '✓ ตรงกัน' : 'ต่าง ' + payoutDiff.toLocaleString('th-TH') + ' ฿'}</span></div>`;
+
             if (custEntries.length === 0 && grandTotalBossPrize === 0) {
                 listDiv.innerHTML = '<p class="text-slate-400 text-center py-4">ไม่มีผู้ถูกรางวัลในงวดนี้</p>';
             } else {
@@ -1521,6 +1567,7 @@
                         <div>• ยอดถูกรางวัลส่วนที่ส่งเจ้าใหญ่ (ดึงจากหน้าเจ้าใหญ่): <b class="text-indigo-700 number-font">${Math.round(grandTotalBossPrize).toLocaleString()}</b> บาท</div>
                         ${bossHitsHtml}
                         <div>• ยอดถูกรางวัลที่เจ้ามือต้องจ่ายเอง: <b class="text-rose-600 number-font">${Math.round(dealerPayOwnPrize).toLocaleString()}</b> บาท</div>
+                        ${payoutAuditLine}
                     </div>
                 ` + custEntries.map(([cust, data]) => `
                     <div class="bg-slate-50 p-4 rounded-2xl border space-y-2">
@@ -1689,7 +1736,6 @@
             `;
         }
 
-        // จับคู่ ตรง-โต๊ด และ บน-ล่าง ของเลขเดียวกันให้อยู่บรรทัดเดียวกัน โดยไม่รวมยอดซ้ำ
         function pairBigBossRows(items) {
             const threeRows = [];
             const twoRows = [];
@@ -1744,7 +1790,7 @@
             const { threeRows, twoRows, runItems } = pairBigBossRows(items);
 
             const ROWS_PER_COL = 30;
-            const TWO_PER_PAGE = ROWS_PER_COL * 2; // 60 บรรทัดต่อแผ่น (คอลัมน์กลาง 30 + คอลัมน์ขวา 30)
+            const TWO_PER_PAGE = ROWS_PER_COL * 2;
             const totalPages = Math.max(
                 1,
                 Math.ceil(threeRows.length / ROWS_PER_COL),
