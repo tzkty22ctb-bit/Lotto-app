@@ -127,13 +127,13 @@
     </header>
 
     <!-- =====================================================================
-         1. หน้าคนจดโพย
+         1. หน้าคนจดโพย (แยกยอดใครยอดมัน เฉพาะเครื่องตัวเอง)
          ===================================================================== -->
     <div id="page-recorder" class="max-w-7xl mx-auto px-4 py-6 space-y-6">
         <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div class="col-span-2 bg-gradient-to-br from-teal-600 to-emerald-700 rounded-3xl p-5 text-white shadow-lg flex items-center justify-between">
                 <div>
-                    <div class="text-teal-100 text-xs font-medium">ยอดจดโพยรวมทั้งหมด</div>
+                    <div class="text-teal-100 text-xs font-medium">ยอดจดโพยของเครื่องนี้ (แยกยอดส่วนตัว)</div>
                     <div class="mt-1 flex items-baseline gap-1.5"><span id="rec-sum-total" class="text-3xl font-extrabold number-font">0</span><span class="text-teal-100 text-sm">บาท</span></div>
                 </div>
                 <span id="rec-count-badge" class="bg-white/20 px-3.5 py-1.5 rounded-full text-xs font-bold">0 รายการ</span>
@@ -142,7 +142,7 @@
             <div class="bg-white rounded-3xl p-4 border shadow-sm flex flex-col justify-center"><span class="text-xs text-slate-400 font-medium">3 ตัว & วิ่ง</span><div class="text-base font-bold number-font mt-1"><span id="rec-sum-3all" class="text-amber-600">0</span> / <span id="rec-sum-run" class="text-rose-600">0</span></div></div>
         </section>
 
-        <!-- ประกาศผลรางวัล & เลขที่ถูกรางวัล (แสดงเมื่อเจ้ามือตรวจรางวัลแล้ว) -->
+        <!-- ประกาศผลรางวัล & เลขที่ถูกรางวัล (เฉพาะรายการของเครื่องนี้) -->
         <div id="recorder-winners-banner" class="hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-400 rounded-3xl p-6 space-y-4 shadow-lg">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200 pb-3">
                 <div class="flex items-center gap-2.5">
@@ -259,7 +259,7 @@
             <section class="lg:col-span-7 bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
                 <div class="p-5 border-b bg-slate-50 flex flex-wrap justify-between items-center gap-3">
                     <div class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                        <span>รายการโพยทั้งหมด (<span id="rec-tab-count">0</span>)</span>
+                        <span>รายการโพยของเครื่องนี้ (<span id="rec-tab-count">0</span>)</span>
                         <select id="filter-customer-select" onchange="refreshAllViews()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none">
                             <option value="all">👥 ลูกค้าทั้งหมด</option>
                         </select>
@@ -286,14 +286,14 @@
                         </thead>
                         <tbody id="rec-entries-tbody" class="divide-y text-sm"></tbody>
                     </table>
-                    <div id="rec-entries-empty" class="py-16 text-center text-slate-400">ยังไม่มีรายการโพย</div>
+                    <div id="rec-entries-empty" class="py-16 text-center text-slate-400">ยังไม่มีรายการโพยของเครื่องนี้</div>
                 </div>
             </section>
         </div>
     </div>
 
     <!-- =====================================================================
-         2. หน้าเจ้ามือ
+         2. หน้าเจ้ามือ (รวมยอดทุกเครื่อง)
          ===================================================================== -->
     <div id="page-dealer" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
         <!-- แถบเช็กสมดุลยอด (Audit Check) -->
@@ -535,7 +535,6 @@
 
         <!-- แท็บตั้งค่ารหัสผ่าน & % ส่วนลดคนจดโพย -->
         <div id="dlr-panel-security" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <!-- ตั้งค่ารหัสผ่าน -->
             <div class="lg:col-span-6 bg-white rounded-3xl border p-6 shadow-sm space-y-5">
                 <div>
                     <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
@@ -571,7 +570,6 @@
                 </div>
             </div>
 
-            <!-- ตั้งค่า % ส่วนลดคนจดโพย -->
             <div class="lg:col-span-6 bg-white rounded-3xl border p-6 shadow-sm space-y-5">
                 <div>
                     <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
@@ -647,7 +645,6 @@
             </div>
         </section>
 
-        <!-- แผ่นโพยส่งเจ้าใหญ่แบบตาราง 3 คอลัมน์ -->
         <div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
             <div class="p-5 border-b bg-slate-50 flex justify-between items-center flex-wrap gap-3">
                 <div class="space-y-2">
@@ -672,7 +669,6 @@
             <div id="bigboss-sheets-container" class="p-4 sm:p-6 bg-slate-100/80 overflow-x-auto space-y-8"></div>
         </div>
 
-        <!-- จัดการรายการย่อยทีละรายการ -->
         <div class="bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
             <div class="p-4 border-b bg-slate-50 flex justify-between items-center">
                 <h4 class="font-bold text-slate-800 text-xs sm:text-sm">รายการย่อยที่ส่งเข้าเจ้าใหญ่ (เรียงตามลำดับส่ง ไม่รวมซ้ำ — กดลบเฉพาะรายการได้)</h4>
@@ -695,7 +691,6 @@
             </div>
         </div>
 
-        <!-- ตั้งค่าอัตราจ่ายหน้าเจ้าใหญ่ -->
         <div class="bg-white rounded-3xl border p-6 shadow-sm space-y-4">
             <h3 class="text-base font-bold text-indigo-950 flex items-center gap-2">
                 <i class="fa-solid fa-sliders text-indigo-600"></i> ตั้งค่าอัตราจ่ายเจ้าใหญ่ (บาทละ)
@@ -720,7 +715,6 @@
             </div>
         </div>
 
-        <!-- เลขอั้นเฉพาะหน้าเจ้าใหญ่ -->
         <div class="bg-white rounded-3xl border p-6 shadow-sm space-y-4">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <h3 class="text-base font-bold text-indigo-950 flex items-center gap-2">
@@ -791,6 +785,18 @@
         try { getAnalytics(app); } catch (e) {}
         const db = getDatabase(app);
 
+        // รหัสประจำเครื่อง (แยกยอดใครยอดมันในหน้าคนจดโพย)
+        let currentDeviceId = '';
+        try {
+            currentDeviceId = localStorage.getItem('smart_lotto_device_id_v1') || '';
+            if (!currentDeviceId) {
+                currentDeviceId = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 7);
+                localStorage.setItem('smart_lotto_device_id_v1', currentDeviceId);
+            }
+        } catch (e) {
+            currentDeviceId = 'dev_session_' + Math.random().toString(36).substr(2, 7);
+        }
+
         let entries = [];
         let specialNumbers = [];
         let bigBossSpecialNumbers = [];
@@ -841,7 +847,6 @@
 
         function parseSnapshotData(data) {
             if (!data) return;
-            // รองรับทั้งโครงสร้างใหม่ (entries_map แยกตาม ID ป้องกันทับกัน) และโครงสร้างเก่า (entries array)
             if (data.entries_map && typeof data.entries_map === 'object') {
                 entries = Object.values(data.entries_map)
                     .filter(Boolean)
@@ -914,12 +919,15 @@
             });
         };
 
-        // บันทึกเฉพาะรายการใหม่/แก้ไขแบบ Atomic ไม่เขียนทับรายการของเครื่องอื่นที่คีย์พร้อมกัน
         window.atomicAddEntries = function(items) {
             const updates = {};
             const now = Date.now();
             items.forEach((item, i) => {
-                const record = { ...item, createdAt: item.createdAt || (now + i) };
+                const record = {
+                    ...item,
+                    deviceId: item.deviceId || currentDeviceId,
+                    createdAt: item.createdAt || (now + i)
+                };
                 entries.unshift(record);
                 updates[`entries_map/${record.id}`] = record;
             });
@@ -943,14 +951,18 @@
             refreshAllViews();
         };
 
-        window.atomicMarkAllEntriesSent = function() {
+        window.atomicMarkDeviceEntriesSent = function() {
             const updates = {};
             entries.forEach(e => {
-                e.sentToDealer = true;
-                updates[`entries_map/${e.id}/sentToDealer`] = true;
+                if (e.deviceId === currentDeviceId) {
+                    e.sentToDealer = true;
+                    updates[`entries_map/${e.id}/sentToDealer`] = true;
+                }
             });
             saveToLocalBackup();
-            update(ref(db, 'lotto_data_v21'), updates).catch(() => {});
+            if (Object.keys(updates).length > 0) {
+                update(ref(db, 'lotto_data_v21'), updates).catch(() => {});
+            }
             refreshAllViews();
         };
 
@@ -1005,7 +1017,6 @@
             isDealerClosed = false;
             maxPayoutBudget = 250000;
             announcedResult = null;
-            // คงรหัสผ่านและค่า % ส่วนลดที่เจ้ามือตั้งไว้ไม่ให้หายเวลาล้างโพยงวด
             const payload = buildFullPayload();
             saveToLocalBackup();
             set(ref(db, 'lotto_data_v21'), payload).catch(() => {});
@@ -1031,7 +1042,8 @@
             maxPayoutBudget,
             securityConfig,
             discountConfig,
-            announcedResult
+            announcedResult,
+            currentDeviceId
         });
     </script>
 
@@ -1040,6 +1052,11 @@
         let lastComputedBossPrize = null;
         let isDealerUnlocked = false;
         let isBigBossUnlocked = false;
+
+        function getOwnDeviceEntries(allEntries) {
+            const { currentDeviceId } = window.getFirebaseData();
+            return (allEntries || []).filter(e => e && e.deviceId === currentDeviceId);
+        }
 
         function formatThaiDate(dateStr) {
             if (!dateStr) return '--/--/----';
@@ -1055,7 +1072,6 @@
             showToast('อัปเดตวันที่งวดประจำเรียบร้อย', 'success');
         }
 
-        // ระบบขอรหัสผ่านก่อนเข้าหน้าเจ้ามือ / หน้าเจ้าใหญ่ / กดปุ่มถังขยะล้างข้อมูล
         function requestProtectedAction(action) {
             if (action === 'dealer' && isDealerUnlocked) {
                 switchAppMode('dealer');
@@ -1394,6 +1410,7 @@
         }
 
         function parseSmartText(rawText, customer, discountPct, forcedType = 'auto') {
+            const { currentDeviceId } = window.getFirebaseData();
             const lines = rawText.split(/\r?\n/);
             const results = [];
 
@@ -1449,11 +1466,11 @@
                 }
 
                 if ((detectedType === '3ตัวตรงโต๊ด' || (forcedType === 'auto' && hasSecondAmt && len === 3)) && len === 3) {
-                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: '3ตัวตรง', amount: amt1, customer, discountPct, sentToDealer: false });
-                    if (amt2 > 0) results.push({ id: createUniqueId(), number: num, type: '3ตัวโต๊ด', amount: amt2, customer, discountPct, sentToDealer: false });
+                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: '3ตัวตรง', amount: amt1, customer, discountPct, sentToDealer: false, deviceId: currentDeviceId });
+                    if (amt2 > 0) results.push({ id: createUniqueId(), number: num, type: '3ตัวโต๊ด', amount: amt2, customer, discountPct, sentToDealer: false, deviceId: currentDeviceId });
                 } else if ((detectedType === '2ตัวบนล่าง' || (forcedType === 'auto' && hasSecondAmt && len === 2)) && len === 2) {
-                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: '2ตัวบน', amount: amt1, customer, discountPct, sentToDealer: false });
-                    if (amt2 > 0) results.push({ id: createUniqueId(), number: num, type: '2ตัวล่าง', amount: amt2, customer, discountPct, sentToDealer: false });
+                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: '2ตัวบน', amount: amt1, customer, discountPct, sentToDealer: false, deviceId: currentDeviceId });
+                    if (amt2 > 0) results.push({ id: createUniqueId(), number: num, type: '2ตัวล่าง', amount: amt2, customer, discountPct, sentToDealer: false, deviceId: currentDeviceId });
                 } else {
                     let finalType = '2ตัวบน';
                     if (len === 3) finalType = '3ตัวตรง';
@@ -1461,7 +1478,7 @@
                     if (detectedType.includes('ล่าง')) finalType = len === 2 ? '2ตัวล่าง' : (len === 1 ? 'วิ่งล่าง' : '3ตัวล่าง');
                     if (detectedType.includes('โต๊ด')) finalType = '3ตัวโต๊ด';
 
-                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: finalType, amount: amt1, customer, discountPct, sentToDealer: false });
+                    if (amt1 > 0) results.push({ id: createUniqueId(), number: num, type: finalType, amount: amt1, customer, discountPct, sentToDealer: false, deviceId: currentDeviceId });
                 }
             });
 
@@ -1477,7 +1494,6 @@
             const rawText = document.getElementById('smart-input').value.trim();
             if (!rawText) return;
             const customer = document.getElementById('customer-note').value.trim() || 'ทั่วไป';
-            // ใช้ส่วนลดที่เจ้ามือกำหนดเท่านั้น
             const discPct = getDiscountPctForCustomer(customer);
             document.getElementById('customer-discount-pct').value = discPct;
             const forcedType = document.getElementById('quick-bet-type').value;
@@ -1505,7 +1521,7 @@
                 window.atomicAddEntries(parsed);
                 document.getElementById('smart-input').value = '';
                 clearInputBox('smart-input', 'clear-input-btn');
-                showToast(`เพิ่มสำเร็จ ${parsed.length} รายการ (ไม่ทับข้อมูลเครื่องอื่น)`, 'success');
+                showToast(`เพิ่มสำเร็จ ${parsed.length} รายการ (แยกยอดเฉพาะเครื่องนี้)`, 'success');
             } else {
                 showToast('⚠️ รูปแบบการพิมพ์ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'warning');
             }
@@ -1513,9 +1529,10 @@
 
         function sendEntriesToDealer() {
             const { entries } = window.getFirebaseData();
-            if (entries.length === 0) return showToast('ไม่มีรายการโพยให้ส่ง', 'warning');
-            window.atomicMarkAllEntriesSent();
-            showToast('ยืนยันส่งโพยเข้าสู่หน้าเจ้ามือเรียบร้อย', 'success');
+            const ownEntries = getOwnDeviceEntries(entries);
+            if (ownEntries.length === 0) return showToast('ไม่มีรายการโพยของเครื่องนี้ให้ส่ง', 'warning');
+            window.atomicMarkDeviceEntriesSent();
+            showToast('ยืนยันส่งโพยของเครื่องนี้เข้าสู่หน้าเจ้ามือเรียบร้อย', 'success');
         }
 
         function openEditModal(id) {
@@ -1988,7 +2005,6 @@
             const win2Top = rawTop.slice(-2);
             const { payoutRates, entries, lottoDate } = window.getFirebaseData();
 
-            // บันทึกผลรางวัลขึ้นฐานข้อมูลกลางเพื่อให้หน้าคนจดโพยเห็นทันที
             window.atomicUpdateMeta({
                 announcedResult: {
                     win3Top,
@@ -2116,10 +2132,11 @@
             document.getElementById('rec-win-2bottom').textContent = announcedResult.win2Bottom;
 
             const listBox = document.getElementById('recorder-winners-list');
+            const ownEntries = getOwnDeviceEntries(entries);
             const winningItems = [];
             let totalWinSum = 0;
 
-            entries.forEach(e => {
+            ownEntries.forEach(e => {
                 const winInfo = checkEntryWin(e, announcedResult.win3Top, announcedResult.win2Top || announcedResult.win3Top.slice(-2), announcedResult.win2Bottom, payoutRates);
                 if (winInfo) {
                     winningItems.push({ ...e, ...winInfo });
@@ -2128,11 +2145,11 @@
             });
 
             if (winningItems.length === 0) {
-                listBox.innerHTML = `<div class="bg-white/80 rounded-2xl p-3 text-slate-600 text-center">ยังไม่มีรายการโพยที่ถูกรางวัลในงวดนี้</div>`;
+                listBox.innerHTML = `<div class="bg-white/80 rounded-2xl p-3 text-slate-600 text-center">ยังไม่มีรายการโพยของเครื่องนี้ที่ถูกรางวัลในงวดนี้</div>`;
             } else {
                 listBox.innerHTML = `
                     <div class="flex justify-between items-center bg-emerald-600 text-white px-4 py-2.5 rounded-2xl font-bold">
-                        <span>🎉 พบรายการที่ถูกรางวัลทั้งหมด ${winningItems.length} รายการ</span>
+                        <span>🎉 พบรายการของเครื่องนี้ที่ถูกรางวัล ${winningItems.length} รายการ</span>
                         <span class="number-font text-sm">รวมเงินรางวัล: ${totalWinSum.toLocaleString('th-TH')} ฿</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -2615,7 +2632,6 @@
             document.getElementById('table-date-text').textContent = formattedDate;
             document.getElementById('max-payout-budget').value = maxPayoutBudget ?? 250000;
 
-            // อัปเดตช่องตั้งค่ารหัสผ่านและ % ส่วนลด
             const dealerPinInput = document.getElementById('dealer-pin-input');
             const bossPinInput = document.getElementById('boss-pin-input');
             if (dealerPinInput && document.activeElement !== dealerPinInput) dealerPinInput.value = securityConfig?.dealerPin || '1234';
@@ -2663,10 +2679,10 @@
                 btnClose.textContent = 'ปิดรับแทง';
             }
 
-            let totalAll = 0, sum2Up = 0, sum2Down = 0, sum3Str = 0, sum3Tod = 0, sumRunUp = 0, sumRunDown = 0;
-            
+            // ยอดรวมของเจ้ามือ (รวมทุกเครื่อง)
+            let dealerTotalAll = 0, sum2Up = 0, sum2Down = 0, sum3Str = 0, sum3Tod = 0, sumRunUp = 0, sumRunDown = 0;
             entries.forEach(e => {
-                totalAll += e.amount;
+                dealerTotalAll += e.amount;
                 if (e.type === '2ตัวบน') sum2Up += e.amount;
                 else if (e.type === '2ตัวล่าง') sum2Down += e.amount;
                 else if (e.type === '3ตัวตรง') sum3Str += e.amount;
@@ -2675,15 +2691,7 @@
                 else if (e.type === 'วิ่งล่าง') sumRunDown += e.amount;
             });
 
-            document.getElementById('dlr-sum-total').textContent = totalAll.toLocaleString('th-TH');
-            document.getElementById('rec-sum-total').textContent = totalAll.toLocaleString('th-TH');
-            document.getElementById('rec-count-badge').textContent = `${entries.length} รายการ`;
-            document.getElementById('rec-tab-count').textContent = entries.length;
-            document.getElementById('rec-sum-2up').textContent = sum2Up.toLocaleString('th-TH');
-            document.getElementById('rec-sum-2down').textContent = sum2Down.toLocaleString('th-TH');
-            document.getElementById('rec-sum-3all').textContent = (sum3Str + sum3Tod).toLocaleString('th-TH');
-            document.getElementById('rec-sum-run').textContent = (sumRunUp + sumRunDown).toLocaleString('th-TH');
-
+            document.getElementById('dlr-sum-total').textContent = dealerTotalAll.toLocaleString('th-TH');
             document.getElementById('dlr-sum-2up').textContent = sum2Up.toLocaleString('th-TH');
             document.getElementById('dlr-sum-2down').textContent = sum2Down.toLocaleString('th-TH');
             document.getElementById('dlr-sum-3straight').textContent = sum3Str.toLocaleString('th-TH');
@@ -2691,15 +2699,35 @@
             document.getElementById('dlr-sum-runup').textContent = sumRunUp.toLocaleString('th-TH');
             document.getElementById('dlr-sum-rundown').textContent = sumRunDown.toLocaleString('th-TH');
 
-            const custNames = [...new Set(entries.map(e => e.customer || 'ทั่วไป'))];
+            // ยอดหน้า 1. คนจดโพย ("แยกยอดใครยอดมัน" เฉพาะเครื่องนี้)
+            const ownEntries = getOwnDeviceEntries(entries);
+            let recTotal = 0, rec2Up = 0, rec2Down = 0, rec3All = 0, recRun = 0;
+            ownEntries.forEach(e => {
+                recTotal += e.amount;
+                if (e.type === '2ตัวบน') rec2Up += e.amount;
+                else if (e.type === '2ตัวล่าง') rec2Down += e.amount;
+                else if (e.type === '3ตัวตรง' || e.type === '3ตัวโต๊ด') rec3All += e.amount;
+                else if (e.type === 'วิ่งบน' || e.type === 'วิ่งล่าง') recRun += e.amount;
+            });
+
+            document.getElementById('rec-sum-total').textContent = recTotal.toLocaleString('th-TH');
+            document.getElementById('rec-count-badge').textContent = `${ownEntries.length} รายการ`;
+            document.getElementById('rec-tab-count').textContent = ownEntries.length;
+            document.getElementById('rec-sum-2up').textContent = rec2Up.toLocaleString('th-TH');
+            document.getElementById('rec-sum-2down').textContent = rec2Down.toLocaleString('th-TH');
+            document.getElementById('rec-sum-3all').textContent = rec3All.toLocaleString('th-TH');
+            document.getElementById('rec-sum-run').textContent = recRun.toLocaleString('th-TH');
+
+            const ownCustNames = [...new Set(ownEntries.map(e => e.customer || 'ทั่วไป'))];
             const filterSelect = document.getElementById('filter-customer-select');
             const currentFilter = filterSelect.value;
-            filterSelect.innerHTML = `<option value="all">👥 ลูกค้าทั้งหมด (${custNames.length})</option>` + 
-                custNames.map(name => `<option value="${name}" ${currentFilter === name ? 'selected' : ''}>👤 ${name}</option>`).join('');
+            filterSelect.innerHTML = `<option value="all">👥 ลูกค้าของเครื่องนี้ (${ownCustNames.length})</option>` + 
+                ownCustNames.map(name => `<option value="${name}" ${currentFilter === name ? 'selected' : ''}>👤 ${escapeHtml(name)}</option>`).join('');
 
             const selectedCustFilter = filterSelect.value;
-            const filteredEntries = selectedCustFilter === 'all' ? entries : entries.filter(e => (e.customer || 'ทั่วไป') === selectedCustFilter);
+            const filteredEntries = selectedCustFilter === 'all' ? ownEntries : ownEntries.filter(e => (e.customer || 'ทั่วไป') === selectedCustFilter);
 
+            // สรุปยอดคนจดส่งรวม % ที่หน้าเจ้ามือ (รวมทุกเครื่อง)
             const custMap = {};
             entries.forEach(e => {
                 const name = e.customer || 'ทั่วไป';
@@ -2819,15 +2847,16 @@
 
         function copyCustomerSlip() {
             const { entries } = window.getFirebaseData();
-            if (entries.length === 0) return showToast('ไม่มีรายการ', 'warning');
+            const ownEntries = getOwnDeviceEntries(entries);
+            if (ownEntries.length === 0) return showToast('ไม่มีรายการของเครื่องนี้', 'warning');
             let total = 0;
-            const lines = entries.slice().reverse().map((e, i) => {
+            const lines = ownEntries.slice().reverse().map((e, i) => {
                 total += e.amount;
                 return `${i + 1}. [${e.number}] ${e.type} = ${e.amount} บ. (${e.customer})`;
             });
-            const text = [`📋 โพยหวยทั้งหมด (งวด ${formatThaiDate(window.getFirebaseData().lottoDate)})`, `------------------------`, ...lines, `------------------------`, `ยอดรวม: ${total.toLocaleString()} บาท`].join('\n');
+            const text = [`📋 โพยหวยของเครื่องนี้ (งวด ${formatThaiDate(window.getFirebaseData().lottoDate)})`, `------------------------`, ...lines, `------------------------`, `ยอดรวม: ${total.toLocaleString()} บาท`].join('\n');
             navigator.clipboard.writeText(text);
-            showToast('คัดลอกโพยแล้ว', 'success');
+            showToast('คัดลอกโพยของเครื่องนี้แล้ว', 'success');
         }
 
         function confirmClearAll() {
