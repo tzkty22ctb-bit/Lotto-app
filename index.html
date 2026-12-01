@@ -127,7 +127,7 @@
     </header>
 
     <!-- =====================================================================
-         1. หน้าคนจดโพย (ปรับปรุงให้คีย์ไวบนมือถือ + 6กลับ/3กลับ + 22 ราคา)
+         1. หน้าคนจดโพย (ปรับปรุงให้คีย์ไวบนมือถือ + 6กลับ/3กลับ/กลับ2ตัว + 22 ราคา)
          ===================================================================== -->
     <div id="page-recorder" class="max-w-7xl mx-auto px-4 py-5 space-y-5">
         <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -260,9 +260,10 @@
                         <button type="button" onclick="backspaceLastToken('smart-input', 'clear-input-btn')" class="py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold text-xs border border-rose-200">⌫ ลบคำท้าย</button>
                     </div>
 
-                    <div class="grid grid-cols-5 gap-1.5">
+                    <div class="grid grid-cols-6 gap-1.5">
                         <button type="button" onclick="applyFlipByMode('6')" class="py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-extrabold text-xs shadow-sm">6 กลับ</button>
                         <button type="button" onclick="applyFlipByMode('3')" class="py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-extrabold text-xs shadow-sm">3 กลับ</button>
+                        <button type="button" onclick="applyFlipByMode('2')" class="py-2.5 bg-fuchsia-600 hover:bg-fuchsia-700 text-white rounded-xl font-extrabold text-xs shadow-sm">กลับ 2 ตัว</button>
                         <button type="button" onclick="insertText('smart-input', ' บน ', 'clear-input-btn')" class="py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-800 rounded-xl font-bold text-xs border border-sky-200">บน</button>
                         <button type="button" onclick="insertText('smart-input', ' ล่าง ', 'clear-input-btn')" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl font-bold text-xs border border-emerald-200">ล่าง</button>
                         <button type="button" onclick="insertText('smart-input', ' โต๊ด ', 'clear-input-btn')" class="py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-800 rounded-xl font-bold text-xs border border-purple-200">โต๊ด</button>
@@ -1597,40 +1598,58 @@
                 restPart = m[2] ? m[2] : '=';
             }
 
-            // เอาเฉพาะตัวกลับ ไม่รวมเลขที่พิมพ์เป็นตัวแรก
-            const flipsOnly = getUniquePermutations(numPart).filter(p => p !== numPart);
-            if (flipsOnly.length === 0) {
-                return showToast('เลขนี้ไม่มีตัวกลับอื่นครับ', 'info');
+            // สร้างชุดตัวกลับทั้งหมด โดยรวมเลขที่พิมพ์เป็นตัวแรกด้วยเสมอ
+            const allPerms = getUniquePermutations(numPart);
+
+            if (mode === '2') {
+                if (numPart.length !== 2) {
+                    return showToast('ปุ่ม "กลับ 2 ตัว" ใช้กับเลข 2 หลักครับ (เช่น 25)', 'warning');
+                }
+                if (allPerms.length < 2) {
+                    return showToast(`เลข ${numPart} เป็นเลขเบิ้ล ไม่มีตัวกลับครับ`, 'info');
+                }
+                lines[lastIdx] = allPerms.map(p => `${p}${restPart}`).join('\n');
+                el.value = lines.join('\n');
+                document.getElementById('clear-input-btn').classList.remove('hidden');
+                el.focus();
+                showToast(`กลับ 2 ตัวครบ ${allPerms.length} เลข (${allPerms.join(', ')})`, 'success');
+                return;
             }
 
             if (mode === '6') {
                 if (numPart.length !== 3) {
                     return showToast('ปุ่ม "6 กลับ" ใช้กับเลข 3 หลักครับ', 'warning');
                 }
-                lines[lastIdx] = flipsOnly.map(p => `${p}${restPart}`).join('\n');
+                if (allPerms.length === 1) {
+                    return showToast(`เลขตอง ${numPart} ไม่มีตัวกลับครับ`, 'info');
+                }
+                lines[lastIdx] = allPerms.map(p => `${p}${restPart}`).join('\n');
                 el.value = lines.join('\n');
                 document.getElementById('clear-input-btn').classList.remove('hidden');
                 el.focus();
-                showToast(`สร้างตัวกลับ (${flipsOnly.length} เลข) ไม่รวมเลขแรกให้แล้ว`, 'success');
+                showToast(`สร้าง ${allPerms.length} กลับครบชุดรวมเลขแรกแล้ว`, 'success');
                 return;
             }
 
             if (mode === '3') {
-                const threeFlips = flipsOnly.slice(0, 3);
-                lines[lastIdx] = threeFlips.map(p => `${p}${restPart}`).join('\n');
+                if (numPart.length !== 3) {
+                    return showToast('ปุ่ม "3 กลับ" ใช้กับเลข 3 หลักครับ', 'warning');
+                }
+                if (allPerms.length === 1) {
+                    return showToast(`เลขตอง ${numPart} ไม่มีตัวกลับครับ`, 'info');
+                }
+                const threeSet = allPerms.slice(0, 3);
+                lines[lastIdx] = threeSet.map(p => `${p}${restPart}`).join('\n');
                 el.value = lines.join('\n');
                 document.getElementById('clear-input-btn').classList.remove('hidden');
                 el.focus();
-                showToast(`สร้างตัวกลับ (${threeFlips.length} เลข) ไม่รวมเลขแรกให้แล้ว`, 'success');
+                if (allPerms.length === 6) {
+                    showToast(`สร้าง 3 กลับ (3 ชุดแรก) — หากต้องการครบ 6 ชุดให้กดปุ่ม "6 กลับ"`, 'info');
+                } else {
+                    showToast(`สร้าง 3 กลับครบ ${threeSet.length} เลข (${threeSet.join(', ')})`, 'success');
+                }
                 return;
             }
-
-            // กรณีกลับ 2 ตัว หรือโหมดอัตโนมัติ: เอาเฉพาะตัวกลับไม่รวมเลขแรก
-            lines[lastIdx] = flipsOnly.map(p => `${p}${restPart}`).join('\n');
-            el.value = lines.join('\n');
-            document.getElementById('clear-input-btn').classList.remove('hidden');
-            el.focus();
-            showToast(`สร้างตัวกลับ (${flipsOnly.length} เลข) ไม่รวมเลขแรกให้แล้ว`, 'success');
         }
 
         function smartApplyAmount(amt) {
