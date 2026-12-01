@@ -380,6 +380,53 @@
             <div class="bg-white rounded-3xl p-4 border shadow-sm"><div class="text-xs text-slate-400">วิ่งบน/ล่าง</div><div class="text-sm font-bold number-font mt-1"><span id="dlr-sum-runup">0</span>/<span id="dlr-sum-rundown">0</span></div></div>
         </section>
 
+        <!-- กล่องดูตัวเลขเฉพาะของแต่ละเจ้า + ตัดเลข / คืนเลข -->
+        <div class="bg-white rounded-3xl border p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+                <div>
+                    <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-dollar text-purple-600"></i> ดูตัวเลขเฉพาะของแต่ละเจ้า (ตัดเลข / คืนเลข)
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">พิมพ์หรือคลิกตัวเลขเพื่อดูยอดของเลขนั้นแยกตามรายชื่อเจ้า/คนส่งโพย แล้วตัดส่งเจ้าใหญ่หรือคืนเลขกลับ</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <input type="text" id="lookup-target-number" oninput="renderNumberByOwnerInspector()" placeholder="พิมพ์เลข เช่น 656 หรือ 25..." class="w-44 px-3.5 py-2 border-2 border-purple-200 focus:border-purple-600 rounded-xl text-sm font-extrabold number-font">
+                    <select id="lookup-owner-filter" onchange="renderNumberByOwnerInspector()" class="px-3 py-2 border-2 border-slate-200 focus:border-purple-600 rounded-xl text-xs font-bold text-slate-800 bg-white">
+                        <option value="all">ทุกเจ้า / คนส่ง</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="lookup-action-bar" class="bg-purple-50/80 border border-purple-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs text-purple-950 font-bold">
+                    เลขที่เลือก: <span id="lookup-selected-num-label" class="px-2.5 py-0.5 rounded-lg bg-white border border-purple-300 number-font text-sm">-</span>
+                    <span class="ml-2 text-slate-600 font-normal">ยอดรวมเลขนี้: <strong id="lookup-selected-total" class="text-slate-900 number-font">0</strong> ฿ | ส่งเจ้าใหญ่แล้ว: <strong id="lookup-selected-sent" class="text-indigo-700 number-font">0</strong> ฿</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <select id="lookup-cut-type" class="px-3 py-2 bg-white border border-purple-200 rounded-xl text-xs font-bold text-slate-800">
+                        <option value="auto">ประเภทอัตโนมัติ</option>
+                        <option value="2ตัวบน">2ตัวบน</option>
+                        <option value="2ตัวล่าง">2ตัวล่าง</option>
+                        <option value="3ตัวตรง">3ตัวตรง</option>
+                        <option value="3ตัวโต๊ด">3ตัวโต๊ด</option>
+                        <option value="วิ่งบน">วิ่งบน</option>
+                        <option value="วิ่งล่าง">วิ่งล่าง</option>
+                    </select>
+                    <input type="number" id="lookup-cut-amount" placeholder="ยอดตัด/คืน (บาท)" class="w-36 px-3 py-2 bg-white border border-purple-300 rounded-xl text-xs font-extrabold number-font">
+                    <button type="button" onclick="cutNumberToBigBoss()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-scissors"></i> ตัดเลขส่งเจ้าใหญ่
+                    </button>
+                    <button type="button" onclick="returnNumberFromBigBoss()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> คืนเลขกลับ
+                    </button>
+                </div>
+            </div>
+
+            <div id="lookup-owner-breakdown" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div class="col-span-full text-center py-6 text-slate-400">พิมพ์หรือคลิกเลือกตัวเลขเพื่อดูยอดแยกตามแต่ละเจ้า</div>
+            </div>
+        </div>
+
         <!-- ช่องกรอกส่งเจ้าใหญ่ -->
         <div class="bg-white rounded-3xl border p-6 shadow-sm space-y-4">
             <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
@@ -1354,7 +1401,10 @@
             else badge.textContent = '3. หน้าเจ้าใหญ่';
 
             if (mode === 'bigboss') renderBigBossView();
-            if (mode === 'dealer') generatePeriodReportText();
+            if (mode === 'dealer') {
+                generatePeriodReportText();
+                renderNumberByOwnerInspector();
+            }
         }
 
         function switchDealerSubTab(subtab) {
@@ -1537,9 +1587,9 @@
             let numPart = '';
             let restPart = '';
             if (currentLine.includes('=')) {
-                const idx = currentLine.indexOf('=');
-                numPart = currentLine.slice(0, idx).trim();
-                restPart = '=' + currentLine.slice(idx + 1).trim();
+                const eqIdx = currentLine.indexOf('=');
+                numPart = currentLine.slice(0, eqIdx).trim();
+                restPart = '=' + currentLine.slice(eqIdx + 1).trim();
             } else {
                 const m = currentLine.match(/^(\d{2,3})(.*)$/);
                 if (!m) return showToast('ใช้ได้กับเลข 2 หรือ 3 หลักครับ', 'warning');
@@ -1547,28 +1597,40 @@
                 restPart = m[2] ? m[2] : '=';
             }
 
-            if (mode === '6' && numPart.length !== 3) {
-                return showToast('ปุ่ม "6 กลับ" ใช้กับเลข 3 หลักครับ', 'warning');
+            // เอาเฉพาะตัวกลับ ไม่รวมเลขที่พิมพ์เป็นตัวแรก
+            const flipsOnly = getUniquePermutations(numPart).filter(p => p !== numPart);
+            if (flipsOnly.length === 0) {
+                return showToast('เลขนี้ไม่มีตัวกลับอื่นครับ', 'info');
             }
-            if (mode === '3' && numPart.length === 3) {
-                const perms3 = getUniquePermutations(numPart).filter(p => p !== numPart).slice(0, 3);
-                if (perms3.length === 0) return showToast('เลขนี้ไม่มีตัวกลับอื่นครับ', 'info');
-                lines[lastIdx] = perms3.map(p => `${p}${restPart}`).join('\n');
+
+            if (mode === '6') {
+                if (numPart.length !== 3) {
+                    return showToast('ปุ่ม "6 กลับ" ใช้กับเลข 3 หลักครับ', 'warning');
+                }
+                lines[lastIdx] = flipsOnly.map(p => `${p}${restPart}`).join('\n');
                 el.value = lines.join('\n');
                 document.getElementById('clear-input-btn').classList.remove('hidden');
                 el.focus();
-                showToast(`สร้าง 3 กลับ (${perms3.length} เลข) ให้แล้ว`, 'success');
+                showToast(`สร้างตัวกลับ (${flipsOnly.length} เลข) ไม่รวมเลขแรกให้แล้ว`, 'success');
                 return;
             }
 
-            const perms = getUniquePermutations(numPart).filter(p => p !== numPart);
-            if (perms.length === 0) return showToast('เลขเบิ้ล/ตอง ไม่มีตัวกลับอื่นครับ', 'info');
+            if (mode === '3') {
+                const threeFlips = flipsOnly.slice(0, 3);
+                lines[lastIdx] = threeFlips.map(p => `${p}${restPart}`).join('\n');
+                el.value = lines.join('\n');
+                document.getElementById('clear-input-btn').classList.remove('hidden');
+                el.focus();
+                showToast(`สร้างตัวกลับ (${threeFlips.length} เลข) ไม่รวมเลขแรกให้แล้ว`, 'success');
+                return;
+            }
 
-            lines[lastIdx] = perms.map(p => `${p}${restPart}`).join('\n');
+            // กรณีกลับ 2 ตัว หรือโหมดอัตโนมัติ: เอาเฉพาะตัวกลับไม่รวมเลขแรก
+            lines[lastIdx] = flipsOnly.map(p => `${p}${restPart}`).join('\n');
             el.value = lines.join('\n');
             document.getElementById('clear-input-btn').classList.remove('hidden');
             el.focus();
-            showToast(`สร้าง ${mode === '6' ? '6 กลับ' : 'ตัวกลับ'} (${perms.length} เลข) ให้แล้ว`, 'success');
+            showToast(`สร้างตัวกลับ (${flipsOnly.length} เลข) ไม่รวมเลขแรกให้แล้ว`, 'success');
         }
 
         function smartApplyAmount(amt) {
@@ -2052,6 +2114,202 @@
             }
         }
 
+        function selectNumberForInspector(num, suggestedType = 'auto', suggestedAmt = '') {
+            const numInput = document.getElementById('lookup-target-number');
+            if (!numInput) return;
+            numInput.value = num;
+            const typeSel = document.getElementById('lookup-cut-type');
+            if (typeSel && suggestedType) typeSel.value = suggestedType;
+            const amtInput = document.getElementById('lookup-cut-amount');
+            if (amtInput && suggestedAmt !== '') amtInput.value = suggestedAmt;
+            renderNumberByOwnerInspector();
+        }
+
+        function renderNumberByOwnerInspector() {
+            const ownerFilterEl = document.getElementById('lookup-owner-filter');
+            const numInputEl = document.getElementById('lookup-target-number');
+            const breakdownEl = document.getElementById('lookup-owner-breakdown');
+            if (!ownerFilterEl || !numInputEl || !breakdownEl) return;
+
+            const { entries, bigBossItems } = window.getFirebaseData();
+
+            const currentOwner = ownerFilterEl.value;
+            const allOwners = [...new Set((entries || []).map(e => (e.customer || 'ทั่วไป').trim()))];
+            ownerFilterEl.innerHTML = `<option value="all">ทุกเจ้า / คนส่ง (${allOwners.length})</option>` +
+                allOwners.map(o => `<option value="${escapeHtml(o)}" ${currentOwner === o ? 'selected' : ''}>👤 ${escapeHtml(o)}</option>`).join('');
+
+            const targetNum = numInputEl.value.trim();
+            const selectedOwner = ownerFilterEl.value;
+
+            document.getElementById('lookup-selected-num-label').textContent = targetNum || '-';
+
+            if (!targetNum) {
+                document.getElementById('lookup-selected-total').textContent = '0';
+                document.getElementById('lookup-selected-sent').textContent = '0';
+                breakdownEl.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400">พิมพ์หรือคลิกตัวเลขด้านบนเพื่อดูยอดของเลขนั้นแยกตามแต่ละเจ้า</div>`;
+                return;
+            }
+
+            const matchingEntries = (entries || []).filter(e => {
+                const matchNum = e.number === targetNum;
+                const matchOwner = selectedOwner === 'all' || (e.customer || 'ทั่วไป').trim() === selectedOwner;
+                return matchNum && matchOwner;
+            });
+
+            const matchingBoss = (bigBossItems || []).filter(b => b.number === targetNum);
+            const totalMatchedAmt = matchingEntries.reduce((sum, e) => sum + (e.amount || 0), 0);
+            const totalSentBossAmt = matchingBoss.reduce((sum, b) => sum + (b.amount || 0), 0);
+
+            document.getElementById('lookup-selected-total').textContent = totalMatchedAmt.toLocaleString('th-TH');
+            document.getElementById('lookup-selected-sent').textContent = totalSentBossAmt.toLocaleString('th-TH');
+
+            if (matchingEntries.length === 0 && matchingBoss.length === 0) {
+                breakdownEl.innerHTML = `<div class="col-span-full text-center py-6 text-slate-400">ไม่พบรายการของเลข <b class="number-font">${escapeHtml(targetNum)}</b></div>`;
+                return;
+            }
+
+            const grouped = {};
+            matchingEntries.forEach(e => {
+                const owner = (e.customer || 'ทั่วไป').trim();
+                if (!grouped[owner]) {
+                    grouped[owner] = { owner, total: 0, items: [] };
+                }
+                grouped[owner].total += (e.amount || 0);
+                grouped[owner].items.push(e);
+            });
+
+            const cardsHtml = Object.values(grouped).map(g => `
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <span class="font-bold text-slate-900">👤 ${escapeHtml(g.owner)}</span>
+                        <span class="font-extrabold text-purple-900 number-font text-sm">${g.total.toLocaleString('th-TH')} ฿</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${g.items.map(it => `
+                            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border text-xs">
+                                <div>
+                                    <span class="font-bold number-font text-slate-800">${escapeHtml(it.number)}</span>
+                                    <span class="text-slate-500 ml-1">(${escapeHtml(it.type)})</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold number-font text-emerald-700">${(it.amount || 0).toLocaleString('th-TH')} ฿</span>
+                                    <button type="button" onclick="selectNumberForInspector('${escapeHtml(it.number)}', '${escapeHtml(it.type)}', ${it.amount || 0})" class="px-2 py-0.5 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-[10px]">เลือกตัด</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            const bossBoxHtml = matchingBoss.length > 0 ? `
+                <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-indigo-200 pb-2">
+                        <span class="font-bold text-indigo-950">🏛️ ส่งเจ้าใหญ่แล้ว</span>
+                        <span class="font-extrabold text-indigo-800 number-font text-sm">${totalSentBossAmt.toLocaleString('th-TH')} ฿</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        ${matchingBoss.map(b => `
+                            <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-indigo-100 text-xs">
+                                <div>
+                                    <span class="font-bold number-font text-slate-800">${escapeHtml(b.number)}</span>
+                                    <span class="text-slate-500 ml-1">(${escapeHtml(b.type)})</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold number-font text-indigo-700">${(b.amount || 0).toLocaleString('th-TH')} ฿</span>
+                                    <button type="button" onclick="returnSpecificBigBossItem('${b.id}')" class="px-2 py-0.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[10px]">คืนเลขนี้</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            breakdownEl.innerHTML = cardsHtml + bossBoxHtml;
+        }
+
+        function resolveBetTypeForNumber(num, selectedType) {
+            if (selectedType && selectedType !== 'auto') return selectedType;
+            if (num.length === 3) return '3ตัวตรง';
+            if (num.length === 2) return '2ตัวบน';
+            return 'วิ่งบน';
+        }
+
+        function cutNumberToBigBoss() {
+            const num = document.getElementById('lookup-target-number')?.value.trim();
+            const amt = parseInt(document.getElementById('lookup-cut-amount')?.value, 10) || 0;
+            const rawType = document.getElementById('lookup-cut-type')?.value || 'auto';
+
+            if (!/^\d{1,3}$/.test(num)) {
+                return showToast('กรุณาระบุตัวเลข 1-3 หลักก่อนตัดเลขครับ', 'warning');
+            }
+            if (amt <= 0) {
+                return showToast('กรุณาระบุยอดเงินที่ต้องการตัดส่งเจ้าใหญ่', 'warning');
+            }
+
+            const finalType = resolveBetTypeForNumber(num, rawType);
+            window.atomicAddBigBossItems([{
+                id: createUniqueId(),
+                number: num,
+                type: finalType,
+                amount: amt,
+                fromManualCut: true
+            }]);
+
+            document.getElementById('lookup-cut-amount').value = '';
+            showToast(`ตัดเลข ${num} (${finalType}) ยอด ${amt.toLocaleString('th-TH')} ฿ ส่งเจ้าใหญ่แล้ว`, 'success');
+            renderNumberByOwnerInspector();
+        }
+
+        function returnSpecificBigBossItem(id) {
+            window.atomicDeleteBigBossItem(id);
+            showToast('คืนเลขกลับจากหน้าเจ้าใหญ่เรียบร้อย', 'success');
+            renderNumberByOwnerInspector();
+        }
+
+        function returnNumberFromBigBoss() {
+            const num = document.getElementById('lookup-target-number')?.value.trim();
+            const amt = parseInt(document.getElementById('lookup-cut-amount')?.value, 10) || 0;
+            const { bigBossItems } = window.getFirebaseData();
+
+            if (!/^\d{1,3}$/.test(num)) {
+                return showToast('กรุณาระบุตัวเลขที่ต้องการคืนครับ', 'warning');
+            }
+
+            const matched = (bigBossItems || []).filter(b => b.number === num);
+            if (matched.length === 0) {
+                return showToast(`ไม่พบเลข ${num} ในรายการที่ส่งเจ้าใหญ่`, 'info');
+            }
+
+            if (amt <= 0) {
+                const targetItem = matched[matched.length - 1];
+                window.atomicDeleteBigBossItem(targetItem.id);
+                showToast(`คืนเลข ${num} (${targetItem.type}) ยอด ${targetItem.amount.toLocaleString('th-TH')} ฿ กลับเรียบร้อย`, 'success');
+                renderNumberByOwnerInspector();
+                return;
+            }
+
+            const exact = matched.find(b => b.amount === amt);
+            if (exact) {
+                window.atomicDeleteBigBossItem(exact.id);
+                showToast(`คืนเลข ${num} ยอด ${amt.toLocaleString('th-TH')} ฿ กลับเรียบร้อย`, 'success');
+                renderNumberByOwnerInspector();
+                return;
+            }
+
+            const firstMatch = matched[0];
+            if (firstMatch.amount > amt) {
+                const nextAmt = firstMatch.amount - amt;
+                window.atomicDeleteBigBossItem(firstMatch.id);
+                window.atomicAddBigBossItems([{ ...firstMatch, amount: nextAmt }]);
+                showToast(`คืนเลข ${num} ออก ${amt.toLocaleString('th-TH')} ฿ (คงเหลือส่งเจ้าใหญ่ ${nextAmt.toLocaleString('th-TH')} ฿)`, 'success');
+            } else {
+                window.atomicDeleteBigBossItem(firstMatch.id);
+                showToast(`คืนเลข ${num} ยอด ${firstMatch.amount.toLocaleString('th-TH')} ฿ กลับเรียบร้อย`, 'success');
+            }
+            document.getElementById('lookup-cut-amount').value = '';
+            renderNumberByOwnerInspector();
+        }
+
         function renderDealerRiskTable() {
             const { rows, totalKept, totalCutoff } = computeRiskAggregates();
             document.getElementById('dlr-sum-kept').textContent = totalKept.toLocaleString('th-TH');
@@ -2069,7 +2327,7 @@
                 return;
             }
             tbody.innerHTML = rows.map(r => `
-                <tr class="${r.cutoff > 0 ? 'bg-rose-50/70' : ''}">
+                <tr onclick="selectNumberForInspector('${r.number}', '${r.type}', ${r.cutoff > 0 ? r.cutoff : r.total})" class="cursor-pointer ${r.cutoff > 0 ? 'bg-rose-50/70 hover:bg-rose-100/70' : 'hover:bg-slate-50'}">
                     <td class="py-3 px-4 font-bold number-font">${r.number}</td>
                     <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 font-medium">${r.type}</span></td>
                     <td class="py-3 px-4 text-right font-bold number-font">${r.total.toLocaleString('th-TH')}</td>
@@ -3068,6 +3326,7 @@
             }
 
             renderDealerRiskTable();
+            renderNumberByOwnerInspector();
             renderDealerLimitsTable();
             renderBigBossView();
             generatePeriodReportText();
@@ -3137,6 +3396,11 @@
         window.applyFlipByMode = applyFlipByMode;
         window.smartApplyAmount = smartApplyAmount;
         window.handleSmartInputKeydown = handleSmartInputKeydown;
+        window.selectNumberForInspector = selectNumberForInspector;
+        window.renderNumberByOwnerInspector = renderNumberByOwnerInspector;
+        window.cutNumberToBigBoss = cutNumberToBigBoss;
+        window.returnSpecificBigBossItem = returnSpecificBigBossItem;
+        window.returnNumberFromBigBoss = returnNumberFromBigBoss;
     </script>
 </body>
 </html>
