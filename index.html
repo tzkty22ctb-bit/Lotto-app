@@ -309,13 +309,14 @@
         <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
             <div class="col-span-2 sm:col-span-4 lg:col-span-2 bg-gradient-to-br from-purple-900 to-slate-900 rounded-3xl p-5 text-white shadow-lg flex flex-col justify-between">
                 <div class="flex justify-between items-center">
-                    <span class="text-purple-200 text-xs">ยอดรับรวมเจ้ามือ</span>
+                    <span class="text-purple-200 text-xs">ยอดรับรวมเจ้ามือ (ยอดเต็ม)</span>
                     <div class="flex items-center gap-2">
                         <span id="dealer-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500 text-white">เปิดรับ</span>
                         <button onclick="toggleDealerCloseStatus()" id="btn-toggle-dealer" class="px-2.5 py-1 rounded bg-white/20 hover:bg-white/30 text-white text-[10px] font-bold transition">ปิดรับแทง</button>
                     </div>
                 </div>
                 <div class="mt-1 flex items-baseline gap-1.5"><span id="dlr-sum-total" class="text-3xl font-extrabold number-font text-amber-300">0</span><span class="text-purple-200 text-xs">บาท</span></div>
+                <div class="mt-1 text-[11px] text-sky-300">รับสุทธิหลังหัก % คนส่ง: <strong id="dlr-sum-net-intake" class="number-font">0</strong> บาท</div>
                 <div class="mt-2 pt-2 border-t border-white/10 flex justify-between text-xs">
                     <span class="text-emerald-300">รับเอง(สู้): <strong id="dlr-sum-kept" class="number-font">0</strong></span>
                     <span class="text-rose-300">รอส่งเจ้าใหญ่: <strong id="dlr-sum-cutoff" class="number-font">0</strong></span>
@@ -520,10 +521,22 @@
                     <button onclick="calculateWinnersAndProfit()" class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow">คำนวณผลรางวัล & ส่งผลขึ้นหน้าคนจด</button>
                 </div>
                 <div class="lg:col-span-7 bg-white rounded-3xl border p-6 shadow-sm space-y-4">
-                    <div class="grid grid-cols-3 gap-3 text-center">
-                        <div class="p-4 bg-slate-50 rounded-2xl border"><div class="text-xs text-slate-500">ยอดรับเอง (สู้)</div><div id="pay-kept-in" class="font-extrabold text-xl number-font text-purple-900 mt-1">0</div></div>
-                        <div class="p-4 bg-rose-50 rounded-2xl border border-rose-100"><div class="text-xs text-rose-600">ยอดจ่ายรางวัล (ที่เจ้ามือจ่ายเอง)</div><div id="pay-total-out" class="font-extrabold text-xl text-rose-600 number-font mt-1">0</div></div>
-                        <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100"><div class="text-xs text-emerald-700 font-bold">กำไร/ขาดทุนสุทธิ</div><div id="pay-net-amount" class="font-extrabold text-xl text-emerald-700 number-font mt-1">0</div></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                        <div class="p-4 bg-slate-50 rounded-2xl border">
+                            <div class="text-xs text-slate-500">ยอดรับสุทธิหลังหัก %</div>
+                            <div id="pay-kept-in" class="font-extrabold text-xl number-font text-purple-900 mt-1">0</div>
+                            <div id="pay-kept-gross-sub" class="text-[11px] text-slate-400 number-font mt-0.5">ยอดรับสู้เต็ม: 0</div>
+                        </div>
+                        <div class="p-4 bg-rose-50 rounded-2xl border border-rose-100">
+                            <div class="text-xs text-rose-600">ยอดจ่ายรางวัล (ที่เจ้ามือจ่ายเอง)</div>
+                            <div id="pay-total-out" class="font-extrabold text-xl text-rose-600 number-font mt-1">0</div>
+                            <div id="pay-boss-cover-sub" class="text-[11px] text-indigo-600 number-font mt-0.5">เจ้าใหญ่จ่ายคืน: 0</div>
+                        </div>
+                        <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                            <div class="text-xs text-emerald-700 font-bold">กำไร/ขาดทุนสุทธิ (เงินจริง)</div>
+                            <div id="pay-net-amount" class="font-extrabold text-xl text-emerald-700 number-font mt-1">0</div>
+                            <div id="pay-net-gross-sub" class="text-[11px] text-slate-500 number-font mt-0.5">เทียบฐานยอดเต็ม: 0</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -785,7 +798,6 @@
         try { getAnalytics(app); } catch (e) {}
         const db = getDatabase(app);
 
-        // รหัสประจำเครื่อง (แยกยอดใครยอดมันในหน้าคนจดโพย)
         let currentDeviceId = '';
         try {
             currentDeviceId = localStorage.getItem('smart_lotto_device_id_v1') || '';
@@ -1703,6 +1715,18 @@
             });
         }
 
+        function computeNetIntakeSummary() {
+            const { entries } = window.getFirebaseData();
+            let totalGross = 0;
+            let totalNetAfterCustomerDisc = 0;
+            entries.forEach(e => {
+                const discPct = getDiscountPctForCustomer(e.customer || 'ทั่วไป');
+                totalGross += e.amount;
+                totalNetAfterCustomerDisc += e.amount * (1 - (discPct / 100));
+            });
+            return { totalGross, totalNetAfterCustomerDisc };
+        }
+
         function computeRiskAggregates() {
             const { entries, maxLimits, bigBossItems } = window.getFirebaseData();
             const map = {};
@@ -2015,15 +2039,15 @@
                 }
             });
 
+            const { totalGross, totalNetAfterCustomerDisc } = computeNetIntakeSummary();
             const { rows } = computeRiskAggregates();
             const riskMap = {};
             rows.forEach(r => {
                 riskMap[`${r.number}|${r.type}`] = r;
             });
 
-            let totalKeptInAll = 0; 
-            let grandTotalPrizeAll = 0; 
-            let dealerPayOwnPrize = 0; 
+            let totalKeptGrossAll = 0;
+            let grandTotalPrizeAll = 0;
 
             const customerDetails = {};
 
@@ -2035,15 +2059,12 @@
                 const ratio = unsentPool > 0 ? Math.min(1, e.amount / unsentPool) : 0;
                 const custKeptAmt = riskInfo.kept * ratio;
 
-                totalKeptInAll += custKeptAmt;
+                totalKeptGrossAll += custKeptAmt;
 
                 const winInfo = checkEntryWin(e, win3Top, win2Top, rawBottom2, payoutRates);
                 if (winInfo) {
                     const totalCustomerPrize = winInfo.prize;
                     grandTotalPrizeAll += totalCustomerPrize;
-
-                    const dealerSharePrize = custKeptAmt * winInfo.rate;
-                    dealerPayOwnPrize += dealerSharePrize;
 
                     const custName = e.customer || 'ทั่วไป';
                     if (!customerDetails[custName]) {
@@ -2066,11 +2087,29 @@
                 : computeBigBossPayoutForNumbers(win3Top, rawBottom2);
             const grandTotalBossPrize = bossCalc.totalBossPayout;
 
-            const netProfit = totalKeptInAll - dealerPayOwnPrize;
+            // 1. บังคับหักยอดถูกรางวัลส่วนที่เจ้าใหญ่ต้องจ่ายคืนออกจากยอดรางวัลรวมของลูกค้าเสมอ
+            const dealerPayOwnPrize = Math.max(0, grandTotalPrizeAll - grandTotalBossPrize);
 
-            document.getElementById('pay-kept-in').textContent = Math.round(totalKeptInAll).toLocaleString('th-TH');
-            document.getElementById('pay-total-out').textContent = Math.round(dealerPayOwnPrize).toLocaleString('th-TH');
-            document.getElementById('pay-net-amount').textContent = (netProfit >= 0 ? '+' : '') + Math.round(netProfit).toLocaleString('th-TH') + ' ฿';
+            // 2. ยอดรับสู้สุทธิหลังหัก % คนส่งโพย และหักยอดส่งเจ้าใหญ่สุทธิหลังหัก % เจ้าใหญ่
+            const netDealerRetainedAfterDisc = totalNetAfterCustomerDisc - bossCalc.netClean;
+
+            // 3. กำไร/ขาดทุนสุทธิ (ฐานเงินจริงหลังหัก % ทุกฝั่ง)
+            const netProfitReal = netDealerRetainedAfterDisc - dealerPayOwnPrize;
+
+            // 4. กำไร/ขาดทุนเทียบฐานยอดเต็ม (ก่อนหัก % คนส่ง และคิดยอดส่งเจ้าใหญ่เต็ม)
+            const grossRetained = Math.max(0, totalGross - bossCalc.totalGross);
+            const netProfitGrossBasis = grossRetained - dealerPayOwnPrize;
+
+            document.getElementById('pay-kept-in').textContent = Math.round(netDealerRetainedAfterDisc).toLocaleString('th-TH') + ' ฿';
+            document.getElementById('pay-kept-gross-sub').textContent = `ยอดรับสู้เต็ม (ก่อนหัก %): ${Math.round(grossRetained).toLocaleString('th-TH')} ฿`;
+
+            document.getElementById('pay-total-out').textContent = Math.round(dealerPayOwnPrize).toLocaleString('th-TH') + ' ฿';
+            document.getElementById('pay-boss-cover-sub').textContent = `เจ้าใหญ่จ่ายคืน: ${Math.round(grandTotalBossPrize).toLocaleString('th-TH')} ฿`;
+
+            const netEl = document.getElementById('pay-net-amount');
+            netEl.textContent = (netProfitReal >= 0 ? '+' : '') + Math.round(netProfitReal).toLocaleString('th-TH') + ' ฿';
+            netEl.className = `font-extrabold text-xl number-font mt-1 ${netProfitReal >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+            document.getElementById('pay-net-gross-sub').textContent = `เทียบฐานยอดเต็ม: ${netProfitGrossBasis >= 0 ? '+' : ''}${Math.round(netProfitGrossBasis).toLocaleString('th-TH')} ฿`;
 
             const listDiv = document.getElementById('winners-by-customer-list');
             const custEntries = Object.entries(customerDetails);
@@ -2080,19 +2119,24 @@
                   `</div>`
                 : '';
 
-            const payoutDiff = Math.round(grandTotalPrizeAll) - (Math.round(dealerPayOwnPrize) + Math.round(grandTotalBossPrize));
-            const payoutAuditLine = `<div class="pt-1.5 mt-1.5 border-t border-purple-200/80 flex items-center justify-between gap-2"><span>• Audit ยอดรางวัลรวมเทียบจ่ายเอง + เจ้าใหญ่: <b>${Math.round(grandTotalPrizeAll).toLocaleString('th-TH')}</b> เทียบ <b>${(Math.round(dealerPayOwnPrize) + Math.round(grandTotalBossPrize)).toLocaleString('th-TH')}</b></span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${payoutDiff === 0 ? 'bg-emerald-200 text-emerald-950' : 'bg-amber-200 text-amber-950'}">${payoutDiff === 0 ? '✓ ตรงกัน' : 'ต่าง ' + payoutDiff.toLocaleString('th-TH') + ' ฿'}</span></div>`;
+            const auditedSum = Math.round(dealerPayOwnPrize) + Math.round(grandTotalBossPrize);
+            const payoutDiff = Math.round(grandTotalPrizeAll) - auditedSum;
+            const payoutAuditLine = `<div class="pt-1.5 mt-1.5 border-t border-purple-200/80 flex items-center justify-between gap-2"><span>• Audit ยอดรางวัลรวมเทียบจ่ายเอง + เจ้าใหญ่: <b>${Math.round(grandTotalPrizeAll).toLocaleString('th-TH')}</b> เทียบ <b>${auditedSum.toLocaleString('th-TH')}</b></span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${payoutDiff === 0 ? 'bg-emerald-200 text-emerald-950' : 'bg-amber-200 text-amber-950'}">${payoutDiff === 0 ? '✓ ตรงกัน 100%' : 'ต่าง ' + payoutDiff.toLocaleString('th-TH') + ' ฿'}</span></div>`;
 
             if (custEntries.length === 0 && grandTotalBossPrize === 0) {
                 listDiv.innerHTML = '<p class="text-slate-400 text-center py-4">ไม่มีผู้ถูกรางวัลในงวดนี้</p>';
             } else {
                 listDiv.innerHTML = `
-                    <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200 mb-4 text-xs text-purple-950 space-y-1">
-                        <div>• ยอดรับเองรวม (สู้): <b class="number-font">${Math.round(totalKeptInAll).toLocaleString()}</b> บาท</div>
-                        <div>• ยอดถูกรางวัลรวมทั้งหมดของลูกค้า: <b class="number-font">${Math.round(grandTotalPrizeAll).toLocaleString()}</b> บาท</div>
-                        <div>• ยอดถูกรางวัลส่วนที่ส่งเจ้าใหญ่ (ดึงจากหน้าเจ้าใหญ่): <b class="text-indigo-700 number-font">${Math.round(grandTotalBossPrize).toLocaleString()}</b> บาท</div>
+                    <div class="bg-purple-50 p-4 rounded-2xl border border-purple-200 mb-4 text-xs text-purple-950 space-y-1.5">
+                        <div class="font-bold text-purple-900 border-b border-purple-200 pb-1">📌 สรุปบัญชีรับ-จ่ายสุทธิ (ฐานเงินจริงหลังหัก %)</div>
+                        <div>• ยอดรับรวม (เต็ม): <b class="number-font">${Math.round(totalGross).toLocaleString()}</b> บาท | หลังหัก % คนส่งโพย: <b class="text-sky-800 number-font">${Math.round(totalNetAfterCustomerDisc).toLocaleString()}</b> บาท</div>
+                        <div>• ยอดส่งเจ้าใหญ่ (เต็ม): <b class="number-font">${Math.round(bossCalc.totalGross).toLocaleString()}</b> บาท | หลังหัก % เจ้าใหญ่ (${bossCalc.discPct}%): <b class="text-indigo-800 number-font">${Math.round(bossCalc.netClean).toLocaleString()}</b> บาท</div>
+                        <div>• ยอดรับสู้สุทธิหลังหัก % ทุกฝั่ง: <b class="text-emerald-800 number-font">${Math.round(netDealerRetainedAfterDisc).toLocaleString()}</b> บาท</div>
+                        <div class="pt-1 border-t border-purple-200/60">• ยอดถูกรางวัลรวมทั้งหมดของลูกค้า: <b class="number-font">${Math.round(grandTotalPrizeAll).toLocaleString()}</b> บาท</div>
+                        <div>• หัก: ยอดถูกรางวัลส่วนที่ส่งเจ้าใหญ่ (ดึงจากหน้าเจ้าใหญ่): <b class="text-indigo-700 number-font">-${Math.round(grandTotalBossPrize).toLocaleString()}</b> บาท</div>
                         ${bossHitsHtml}
-                        <div>• ยอดถูกรางวัลที่เจ้ามือต้องจ่ายเอง: <b class="text-rose-600 number-font">${Math.round(dealerPayOwnPrize).toLocaleString()}</b> บาท</div>
+                        <div>• เหลือ: ยอดถูกรางวัลที่เจ้ามือต้องจ่ายเอง (สุทธิ): <b class="text-rose-600 number-font">${Math.round(dealerPayOwnPrize).toLocaleString()}</b> บาท</div>
+                        <div class="pt-1 border-t border-purple-200/60 font-bold">• กำไร/ขาดทุนสุทธิ (เงินจริง): <span class="${netProfitReal >= 0 ? 'text-emerald-700' : 'text-rose-600'} number-font">${netProfitReal >= 0 ? '+' : ''}${Math.round(netProfitReal).toLocaleString()} บาท</span></div>
                         ${payoutAuditLine}
                     </div>
                 ` + custEntries.map(([cust, data]) => `
@@ -2560,9 +2604,14 @@
 
         function generatePeriodReportText() {
             const { lottoDate, entries, bigBossItems } = window.getFirebaseData();
+            const { totalGross, totalNetAfterCustomerDisc } = computeNetIntakeSummary();
             const { totalKept, totalCutoff } = computeRiskAggregates();
-            let totalGross = 0;
-            entries.forEach(e => totalGross += e.amount);
+            const bossDiscPct = parseFloat(document.getElementById('bigboss-discount-pct')?.value) || 0;
+
+            let bossGross = 0;
+            bigBossItems.forEach(b => bossGross += b.amount);
+            const bossNet = bossGross * (1 - (bossDiscPct / 100));
+            const netDealerKeptAfterAllDisc = totalNetAfterCustomerDisc - bossNet;
 
             const formattedDate = formatThaiDate(lottoDate);
 
@@ -2570,9 +2619,17 @@
                 `===================================`,
                 `📊 รายงานสรุปยอดประจำงวด: ${formattedDate}`,
                 `===================================`,
+                `[1. ฐานยอดเต็ม (ก่อนหัก %)]`,
                 `• ยอดรับโพยรวมทั้งหมด: ${totalGross.toLocaleString('th-TH')} บาท`,
+                `• ยอดส่งเจ้าใหญ่แล้ว: ${bossGross.toLocaleString('th-TH')} บาท`,
                 `• ยอดรับเอง (สู้ความเสี่ยง): ${totalKept.toLocaleString('th-TH')} บาท`,
                 `• ยอดรอส่งตัดเจ้าใหญ่ (ยอดใหม่): ${totalCutoff.toLocaleString('th-TH')} บาท`,
+                `-----------------------------------`,
+                `[2. ฐานยอดสุทธิ (หลังหัก % เงินจริง)]`,
+                `• ยอดรับสุทธิหลังหัก % คนส่งโพย: ${Math.round(totalNetAfterCustomerDisc).toLocaleString('th-TH')} บาท`,
+                `• ยอดส่งเจ้าใหญ่สุทธิ (หลังหัก ${bossDiscPct}%): ${Math.round(bossNet).toLocaleString('th-TH')} บาท`,
+                `• ยอดรับสู้สุทธิหลังหัก % ทุกฝั่ง: ${Math.round(netDealerKeptAfterAllDisc).toLocaleString('th-TH')} บาท`,
+                `-----------------------------------`,
                 `• จำนวนรายการโพยทั้งหมด: ${entries.length} รายการ`,
                 `• จำนวนรายการส่งเจ้าใหญ่: ${bigBossItems.length} รายการ`,
                 `===================================`,
@@ -2691,7 +2748,10 @@
                 else if (e.type === 'วิ่งล่าง') sumRunDown += e.amount;
             });
 
+            const { totalNetAfterCustomerDisc } = computeNetIntakeSummary();
             document.getElementById('dlr-sum-total').textContent = dealerTotalAll.toLocaleString('th-TH');
+            const netIntakeEl = document.getElementById('dlr-sum-net-intake');
+            if (netIntakeEl) netIntakeEl.textContent = Math.round(totalNetAfterCustomerDisc).toLocaleString('th-TH');
             document.getElementById('dlr-sum-2up').textContent = sum2Up.toLocaleString('th-TH');
             document.getElementById('dlr-sum-2down').textContent = sum2Down.toLocaleString('th-TH');
             document.getElementById('dlr-sum-3straight').textContent = sum3Str.toLocaleString('th-TH');
