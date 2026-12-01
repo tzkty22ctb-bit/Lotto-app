@@ -40,7 +40,7 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased pb-12">
+<body class="text-slate-800 antialiased pb-20">
 
     <!-- Toast Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
@@ -86,13 +86,13 @@
 
     <!-- Top Header -->
     <header class="bg-gradient-to-r from-teal-800 via-emerald-800 to-slate-900 text-white sticky top-0 z-30 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl shadow-inner border border-white/10">
+                <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center text-lg shadow-inner border border-white/10">
                     <i class="fa-solid fa-chart-pie text-emerald-300"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold flex items-center gap-2">
+                    <h1 class="text-base sm:text-lg font-bold flex items-center gap-2">
                         <span>Smart Lotto Pro</span>
                         <span id="mode-badge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 border border-emerald-400/30">1. หน้าคนจดโพย</span>
                     </h1>
@@ -106,19 +106,19 @@
 
             <!-- 3 Mode Switcher -->
             <div class="flex items-center justify-between gap-2">
-                <div class="bg-black/30 p-1.5 rounded-2xl flex items-center gap-1.5 border border-white/10 w-full md:w-auto">
-                    <button id="btn-mode-recorder" onclick="switchAppMode('recorder')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-teal-900 shadow-md flex items-center gap-2 transition">
+                <div class="bg-black/30 p-1 rounded-2xl flex items-center gap-1 border border-white/10 w-full md:w-auto">
+                    <button id="btn-mode-recorder" onclick="switchAppMode('recorder')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-teal-900 shadow-md flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-keyboard"></i> 1. คนจดโพย
                     </button>
-                    <button id="btn-mode-dealer" onclick="requestProtectedAction('dealer')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition relative">
+                    <button id="btn-mode-dealer" onclick="requestProtectedAction('dealer')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-1.5 transition relative">
                         <i class="fa-solid fa-crown text-amber-300"></i> 2. เจ้ามือ
                         <span id="dealer-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-400 animate-ping absolute top-1.5 right-1.5"></span>
                     </button>
-                    <button id="btn-mode-bigboss" onclick="requestProtectedAction('bigboss')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition">
+                    <button id="btn-mode-bigboss" onclick="requestProtectedAction('bigboss')" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-1.5 transition">
                         <i class="fa-solid fa-landmark text-blue-300"></i> 3. เจ้าใหญ่
                     </button>
                 </div>
-                <button onclick="requestProtectedAction('clearAll')" class="p-3 rounded-2xl bg-white/10 hover:bg-rose-600 text-white transition border border-white/10 flex items-center gap-1" title="ล็อกด้วยรหัสผ่านเจ้ามือ - ล้างข้อมูลทั้งหมด">
+                <button onclick="requestProtectedAction('clearAll')" class="p-2.5 sm:p-3 rounded-2xl bg-white/10 hover:bg-rose-600 text-white transition border border-white/10 flex items-center gap-1" title="ล็อกด้วยรหัสผ่านเจ้ามือ - ล้างข้อมูลทั้งหมด">
                     <i class="fa-regular fa-trash-can"></i>
                     <i class="fa-solid fa-lock text-[10px] text-amber-300"></i>
                 </button>
@@ -127,88 +127,101 @@
     </header>
 
     <!-- =====================================================================
-         1. หน้าคนจดโพย (แยกยอดใครยอดมัน เฉพาะเครื่องตัวเอง)
+         1. หน้าคนจดโพย (ปรับปรุงให้คีย์ไวบนมือถือ + 6กลับ/3กลับ + 22 ราคา)
          ===================================================================== -->
-    <div id="page-recorder" class="max-w-7xl mx-auto px-4 py-6 space-y-6">
-        <section class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div class="col-span-2 bg-gradient-to-br from-teal-600 to-emerald-700 rounded-3xl p-5 text-white shadow-lg flex items-center justify-between">
+    <div id="page-recorder" class="max-w-7xl mx-auto px-4 py-5 space-y-5">
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="col-span-2 bg-gradient-to-br from-teal-600 to-emerald-700 rounded-3xl p-4 sm:p-5 text-white shadow-lg flex items-center justify-between">
                 <div>
-                    <div class="text-teal-100 text-xs font-medium">ยอดจดโพยของเครื่องนี้ (แยกยอดส่วนตัว)</div>
-                    <div class="mt-1 flex items-baseline gap-1.5"><span id="rec-sum-total" class="text-3xl font-extrabold number-font">0</span><span class="text-teal-100 text-sm">บาท</span></div>
+                    <div class="text-teal-100 text-xs font-medium">ยอดจดโพยของเครื่องนี้</div>
+                    <div class="mt-1 flex items-baseline gap-1.5"><span id="rec-sum-total" class="text-2xl sm:text-3xl font-extrabold number-font">0</span><span class="text-teal-100 text-sm">บาท</span></div>
                 </div>
-                <span id="rec-count-badge" class="bg-white/20 px-3.5 py-1.5 rounded-full text-xs font-bold">0 รายการ</span>
+                <span id="rec-count-badge" class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">0 รายการ</span>
             </div>
-            <div class="bg-white rounded-3xl p-4 border shadow-sm flex flex-col justify-center"><span class="text-xs text-slate-400 font-medium">2 ตัว (บน / ล่าง)</span><div class="text-base font-bold number-font mt-1"><span id="rec-sum-2up" class="text-sky-600">0</span> / <span id="rec-sum-2down" class="text-teal-600">0</span></div></div>
-            <div class="bg-white rounded-3xl p-4 border shadow-sm flex flex-col justify-center"><span class="text-xs text-slate-400 font-medium">3 ตัว & วิ่ง</span><div class="text-base font-bold number-font mt-1"><span id="rec-sum-3all" class="text-amber-600">0</span> / <span id="rec-sum-run" class="text-rose-600">0</span></div></div>
+            <div class="bg-white rounded-3xl p-3.5 sm:p-4 border shadow-sm flex flex-col justify-center"><span class="text-xs text-slate-400 font-medium">2 ตัว (บน / ล่าง)</span><div class="text-sm sm:text-base font-bold number-font mt-1"><span id="rec-sum-2up" class="text-sky-600">0</span> / <span id="rec-sum-2down" class="text-teal-600">0</span></div></div>
+            <div class="bg-white rounded-3xl p-3.5 sm:p-4 border shadow-sm flex flex-col justify-center"><span class="text-xs text-slate-400 font-medium">3 ตัว & วิ่ง</span><div class="text-sm sm:text-base font-bold number-font mt-1"><span id="rec-sum-3all" class="text-amber-600">0</span> / <span id="rec-sum-run" class="text-rose-600">0</span></div></div>
         </section>
 
-        <!-- ประกาศผลรางวัล & เลขที่ถูกรางวัล (เฉพาะรายการของเครื่องนี้) -->
-        <div id="recorder-winners-banner" class="hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-400 rounded-3xl p-6 space-y-4 shadow-lg">
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200 pb-3">
+        <!-- ประกาศผลรางวัล & เลขที่ถูกรางวัล -->
+        <div id="recorder-winners-banner" class="hidden bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-400 rounded-3xl p-5 space-y-3 shadow-lg">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-3">
                 <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
+                    <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
                         <i class="fa-solid fa-trophy"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-emerald-950 text-sm md:text-base">ประกาศผลรางวัลประจำงวด (เจ้ามือตรวจแล้ว)</h3>
+                        <h3 class="font-bold text-emerald-950 text-sm">ประกาศผลรางวัลประจำงวด</h3>
                         <p class="text-xs text-emerald-800">งวดวันที่ <span id="rec-result-date-text" class="font-bold number-font">--/--/----</span></p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-xs font-bold text-slate-800">
-                        3 ตัวบน: <strong id="rec-win-3top" class="text-base text-emerald-700 number-font">---</strong>
+                    <span class="px-2.5 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-bold text-slate-800">
+                        3 ตัวบน: <strong id="rec-win-3top" class="text-sm text-emerald-700 number-font">---</strong>
                     </span>
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-sky-300 text-xs font-bold text-slate-800">
-                        2 ตัวบน: <strong id="rec-win-2top" class="text-base text-sky-700 number-font">--</strong>
+                    <span class="px-2.5 py-1 rounded-xl bg-white border border-sky-300 text-xs font-bold text-slate-800">
+                        2 ตัวบน: <strong id="rec-win-2top" class="text-sm text-sky-700 number-font">--</strong>
                     </span>
-                    <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-xs font-bold text-slate-800">
-                        2 ตัวล่าง: <strong id="rec-win-2bottom" class="text-base text-amber-700 number-font">--</strong>
+                    <span class="px-2.5 py-1 rounded-xl bg-white border border-amber-300 text-xs font-bold text-slate-800">
+                        2 ตัวล่าง: <strong id="rec-win-2bottom" class="text-sm text-amber-700 number-font">--</strong>
                     </span>
                 </div>
             </div>
             <div id="recorder-winners-list" class="space-y-2 text-xs"></div>
         </div>
 
-        <!-- ประกาศเลขอั้นดีไซน์ใหม่ -->
-        <div id="recorder-limits-banner" class="hidden bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-300/80 rounded-3xl p-6 space-y-5 shadow-lg relative overflow-hidden">
-            <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-amber-200/20 rounded-full blur-xl pointer-events-none"></div>
-            <div class="flex items-center justify-between border-b border-amber-200/80 pb-3 flex-wrap gap-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-300">
+        <!-- ประกาศเลขอั้น -->
+        <div id="recorder-limits-banner" class="hidden bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-2 border-amber-300/80 rounded-3xl p-5 space-y-4 shadow-lg">
+            <div class="flex items-center justify-between border-b border-amber-200/80 pb-2.5 flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow">
                         <i class="fa-solid fa-bullhorn"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-slate-900 text-sm md:text-base">ประกาศเลขอั้น / เลขปิดรับ</h3>
+                        <h3 class="font-bold text-slate-900 text-sm">ประกาศเลขอั้น / เลขปิดรับ</h3>
                         <p class="text-xs text-amber-800">งวดประจำวันที่ <span id="banner-date-text" class="number-font font-bold">--/--/----</span></p>
                     </div>
                 </div>
-                <span class="px-3.5 py-1.5 bg-white text-amber-900 font-bold text-xs rounded-full border border-amber-300/80 shadow-sm">ปิดรับ 13.00 น.</span>
+                <span class="px-3 py-1 bg-white text-amber-900 font-bold text-xs rounded-full border border-amber-300">ปิดรับ 13.00 น.</span>
             </div>
-            <div id="recorder-limits-groups" class="space-y-4"></div>
+            <div id="recorder-limits-groups" class="space-y-3"></div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <section class="lg:col-span-5 bg-white rounded-3xl border shadow-sm p-5 space-y-4">
-                <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-3">
-                    <div class="flex justify-between items-center">
-                        <label class="text-sm font-bold text-sky-900 flex items-center gap-2"><i class="fa-solid fa-user-tag text-sky-600"></i> ชื่อคนส่งโพย</label>
-                        <div class="flex items-center gap-1 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-300" title="เจ้ามือเป็นผู้กำหนด % ส่วนลด">
-                            <i class="fa-solid fa-lock text-[10px] text-slate-500"></i>
-                            <span class="text-xs font-bold text-slate-700">ลด %:</span>
-                            <input type="number" id="customer-discount-pct" value="25" readonly class="w-10 text-center font-bold text-sky-900 bg-transparent focus:outline-none text-xs number-font cursor-not-allowed">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- กล่องคีย์โพย -->
+            <section class="lg:col-span-5 bg-white rounded-3xl border shadow-sm p-4 sm:p-5 space-y-3.5">
+                <!-- แถบชื่อคนส่งโพย + เลือกชื่อด่วน -->
+                <div class="bg-sky-50/90 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex justify-between items-center gap-2">
+                        <label class="text-xs sm:text-sm font-bold text-sky-950 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-tag text-sky-600"></i> ชื่อคนส่งโพย
+                        </label>
+                        <div class="flex items-center gap-1 bg-white px-2.5 py-1 rounded-xl border border-sky-200" title="เจ้ามือเป็นผู้กำหนด % ส่วนลด">
+                            <i class="fa-solid fa-lock text-[10px] text-slate-400"></i>
+                            <span class="text-xs font-bold text-sky-900">ลด:</span>
+                            <input type="number" id="customer-discount-pct" value="25" readonly class="w-9 text-center font-extrabold text-sky-900 bg-transparent focus:outline-none text-xs number-font cursor-not-allowed">
+                            <span class="text-xs font-bold text-sky-900">%</span>
                         </div>
                     </div>
-                    <input type="text" id="customer-note" oninput="syncRecorderCustomerDiscount()" placeholder="พิมพ์ชื่อคนส่งโพย เช่น พี่เอ, คุณบี..." class="w-full text-base font-semibold bg-white border-2 border-sky-200 focus:border-teal-600 rounded-xl px-4 py-2.5">
+                    <div class="flex gap-2">
+                        <input type="text" id="customer-note" oninput="syncRecorderCustomerDiscount()" placeholder="พิมพ์ชื่อคนส่งโพย เช่น พี่เอ..." class="flex-1 text-sm sm:text-base font-bold bg-white border-2 border-sky-200 focus:border-teal-600 rounded-xl px-3.5 py-2 focus:outline-none">
+                        <select id="recent-customer-picker" onchange="pickRecentCustomer(this.value)" class="max-w-[125px] px-2.5 py-2 bg-white border-2 border-sky-200 rounded-xl text-xs font-bold text-sky-900 focus:outline-none">
+                            <option value="">รายชื่อเดิม</option>
+                        </select>
+                    </div>
                     <div class="text-[11px] text-sky-700 flex items-center justify-between">
-                        <span>* อัตราส่วนลด (%) กำหนดโดยเจ้ามือ</span>
                         <span id="recorder-disc-source-label" class="font-semibold">เรทมาตรฐานเจ้ามือ</span>
+                        <button type="button" onclick="clearCustomerName()" class="text-sky-600 hover:underline font-semibold">ล้างชื่อ</button>
                     </div>
                 </div>
 
-                <div class="space-y-1.5">
-                    <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5"><i class="fa-solid type text-teal-600"></i> เลือกประเภทหวย:</label>
-                    <select id="quick-bet-type" class="w-full px-3.5 py-2.5 border-2 border-teal-200 focus:border-teal-600 rounded-xl text-sm font-semibold bg-white text-slate-700">
-                        <option value="auto">🤖 ตรวจจับอัตโนมัติ (รองรับ 3 ตัว ตรง*โต๊ด และ 2 ตัว บน*ล่าง พร้อมกัน)</option>
+                <!-- ประเภทหวย -->
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-700 flex items-center justify-between">
+                        <span>ประเภทหวย:</span>
+                        <span class="text-[11px] font-normal text-teal-700">รองรับ 674=50*50 หรือ 67=50*50</span>
+                    </label>
+                    <select id="quick-bet-type" class="w-full px-3 py-2.5 border-2 border-teal-200 focus:border-teal-600 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-800 focus:outline-none">
+                        <option value="auto">🤖 อัตโนมัติ (แนะนำ: รองรับ ตรง*โต๊ด และ บน*ล่าง)</option>
                         <option value="3ตัวตรงโต๊ด">3 ตัวตรง*โต๊ด (เช่น 674=50*50)</option>
                         <option value="2ตัวบนล่าง">2 ตัวบน*ล่าง (เช่น 67=50*50)</option>
                         <option value="3ตัวตรง">3 ตัวตรง</option>
@@ -220,73 +233,111 @@
                     </select>
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <h2 class="text-base font-bold text-slate-800"><i class="fa-solid fa-bolt text-teal-600 mr-1.5"></i>ช่องคีย์ด่วน / วางโพย (รองรับเครื่องหมายคูณ *)</h2>
+                <!-- ช่องคีย์ -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt text-teal-600"></i> ช่องคีย์ด่วน / วางโพย
+                        </h2>
+                        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+                            <input type="checkbox" id="enter-submits-bet" class="w-3.5 h-3.5 text-teal-600 rounded">
+                            <span>กด Enter แล้วเพิ่มเลย</span>
+                        </label>
+                    </div>
+
+                    <div class="relative">
+                        <textarea id="smart-input" rows="3" onkeydown="handleSmartInputKeydown(event)" class="w-full rounded-2xl border-2 border-teal-300 focus:border-teal-600 p-3.5 text-lg font-bold resize-none number-font shadow-inner focus:outline-none" placeholder="เช่น 674=50*50 หรือ 67=50*50"></textarea>
+                        <button type="button" onclick="clearInputBox('smart-input', 'clear-input-btn')" id="clear-input-btn" class="hidden absolute top-2.5 right-2.5 text-slate-500 bg-slate-100 hover:bg-slate-200 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold">✕</button>
+                    </div>
                 </div>
 
-                <div class="relative">
-                    <textarea id="smart-input" rows="4" class="w-full rounded-2xl border-2 border-teal-200 focus:border-teal-600 p-4 text-lg font-medium resize-none number-font shadow-inner" placeholder="เช่น: 674=50*50 หรือ 67=50*50"></textarea>
-                    <button type="button" onclick="clearInputBox('smart-input', 'clear-input-btn')" id="clear-input-btn" class="hidden absolute top-3 right-3 text-slate-400 bg-slate-100 w-7 h-7 rounded-full flex items-center justify-center text-xs">✕</button>
-                </div>
-
+                <!-- แป้นลัดคีย์ไว -->
                 <div class="space-y-2">
-                    <div class="grid grid-cols-5 gap-1.5">
-                        <button type="button" onclick="insertText('smart-input', ' ', 'clear-input-btn')" class="py-2.5 bg-slate-100 rounded-xl font-bold text-xs">เว้นวรรค</button>
-                        <button type="button" onclick="insertText('smart-input', '=', 'clear-input-btn')" class="py-2.5 bg-teal-50 text-teal-700 rounded-xl font-bold">=</button>
-                        <button type="button" onclick="insertText('smart-input', '*', 'clear-input-btn')" class="py-2.5 bg-teal-50 text-teal-700 rounded-xl font-bold">*</button>
-                        <button type="button" onclick="insertText('smart-input', ' บน ', 'clear-input-btn')" class="py-2.5 bg-sky-50 text-sky-700 rounded-xl font-semibold text-xs">บน</button>
-                        <button type="button" onclick="insertText('smart-input', ' ล่าง ', 'clear-input-btn')" class="py-2.5 bg-emerald-50 text-emerald-700 rounded-xl font-semibold text-xs">ล่าง</button>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="insertText('smart-input', '=', 'clear-input-btn')" class="py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-xl font-extrabold text-base border border-teal-200">=</button>
+                        <button type="button" onclick="insertText('smart-input', '*', 'clear-input-btn')" class="py-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-xl font-extrabold text-base border border-teal-200">*</button>
+                        <button type="button" onclick="insertNewLine('smart-input', 'clear-input-btn')" class="py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold text-xs border border-slate-200">↵ บรรทัดใหม่</button>
+                        <button type="button" onclick="backspaceLastToken('smart-input', 'clear-input-btn')" class="py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl font-bold text-xs border border-rose-200">⌫ ลบคำท้าย</button>
                     </div>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" onclick="insertText('smart-input', ' โต๊ด ', 'clear-input-btn')" class="py-2.5 bg-purple-50 text-purple-700 rounded-xl font-semibold text-xs">โต๊ด</button>
-                        <button type="button" onclick="insertText('smart-input', ' วิ่งบน ', 'clear-input-btn')" class="py-2.5 bg-rose-50 text-rose-700 rounded-xl font-semibold text-xs">วิ่งบน</button>
-                        <button type="button" onclick="insertText('smart-input', ' วิ่งล่าง ', 'clear-input-btn')" class="py-2.5 bg-pink-50 text-pink-700 rounded-xl font-semibold text-xs">วิ่งล่าง</button>
-                    </div>
+
                     <div class="grid grid-cols-5 gap-1.5">
-                        <button type="button" onclick="insertAmount('smart-input', '10', 'clear-input-btn')" class="py-2.5 bg-amber-50 text-amber-800 rounded-xl font-bold text-xs number-font">+10</button>
-                        <button type="button" onclick="insertAmount('smart-input', '50', 'clear-input-btn')" class="py-2.5 bg-amber-50 text-amber-800 rounded-xl font-bold text-xs number-font">+50</button>
-                        <button type="button" onclick="insertAmount('smart-input', '100', 'clear-input-btn')" class="py-2.5 bg-amber-50 text-amber-800 rounded-xl font-bold text-xs number-font">+100</button>
-                        <button type="button" onclick="insertAmount('smart-input', '500', 'clear-input-btn')" class="py-2.5 bg-amber-50 text-amber-800 rounded-xl font-bold text-xs number-font">+500</button>
-                        <button type="button" onclick="insertAmount('smart-input', '1000', 'clear-input-btn')" class="py-2.5 bg-amber-50 text-amber-800 rounded-xl font-bold text-xs number-font">+1000</button>
+                        <button type="button" onclick="applyFlipByMode('6')" class="py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-extrabold text-xs shadow-sm">6 กลับ</button>
+                        <button type="button" onclick="applyFlipByMode('3')" class="py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-extrabold text-xs shadow-sm">3 กลับ</button>
+                        <button type="button" onclick="insertText('smart-input', ' บน ', 'clear-input-btn')" class="py-2.5 bg-sky-50 hover:bg-sky-100 text-sky-800 rounded-xl font-bold text-xs border border-sky-200">บน</button>
+                        <button type="button" onclick="insertText('smart-input', ' ล่าง ', 'clear-input-btn')" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl font-bold text-xs border border-emerald-200">ล่าง</button>
+                        <button type="button" onclick="insertText('smart-input', ' โต๊ด ', 'clear-input-btn')" class="py-2.5 bg-purple-50 hover:bg-purple-100 text-purple-800 rounded-xl font-bold text-xs border border-purple-200">โต๊ด</button>
+                    </div>
+
+                    <!-- แผงเลือกราคา 22 ตัวเลือก -->
+                    <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between px-0.5">
+                            <span class="text-[11px] font-bold text-amber-900">เลือกราคาด่วน (22 ราคา)</span>
+                            <span class="text-[10px] text-amber-700">กดจิ้มเติมยอดทันที</span>
+                        </div>
+                        <div class="grid grid-cols-6 sm:grid-cols-8 gap-1.5">
+                            <button type="button" onclick="smartApplyAmount('10')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">10</button>
+                            <button type="button" onclick="smartApplyAmount('15')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">15</button>
+                            <button type="button" onclick="smartApplyAmount('20')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">20</button>
+                            <button type="button" onclick="smartApplyAmount('25')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">25</button>
+                            <button type="button" onclick="smartApplyAmount('30')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">30</button>
+                            <button type="button" onclick="smartApplyAmount('35')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">35</button>
+                            <button type="button" onclick="smartApplyAmount('40')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">40</button>
+                            <button type="button" onclick="smartApplyAmount('50')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">50</button>
+                            <button type="button" onclick="smartApplyAmount('60')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">60</button>
+                            <button type="button" onclick="smartApplyAmount('70')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">70</button>
+                            <button type="button" onclick="smartApplyAmount('80')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">80</button>
+                            <button type="button" onclick="smartApplyAmount('90')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">90</button>
+                            <button type="button" onclick="smartApplyAmount('100')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">100</button>
+                            <button type="button" onclick="smartApplyAmount('200')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">200</button>
+                            <button type="button" onclick="smartApplyAmount('300')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">300</button>
+                            <button type="button" onclick="smartApplyAmount('400')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">400</button>
+                            <button type="button" onclick="smartApplyAmount('500')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">500</button>
+                            <button type="button" onclick="smartApplyAmount('600')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">600</button>
+                            <button type="button" onclick="smartApplyAmount('700')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">700</button>
+                            <button type="button" onclick="smartApplyAmount('800')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">800</button>
+                            <button type="button" onclick="smartApplyAmount('900')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">900</button>
+                            <button type="button" onclick="smartApplyAmount('1000')" class="py-2 bg-white hover:bg-amber-100 text-amber-950 rounded-xl font-extrabold text-xs number-font border border-amber-200 shadow-2xs">1000</button>
+                        </div>
                     </div>
                 </div>
 
-                <button type="button" onclick="processSmartInput()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold shadow-lg shadow-teal-200 transition flex items-center justify-center gap-2">
+                <button type="button" onclick="processSmartInput()" class="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-teal-200 transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-plus-circle"></i> เพิ่มรายการ
                 </button>
             </section>
 
+            <!-- ตารางรายการโพยของเครื่องนี้ -->
             <section class="lg:col-span-7 bg-white rounded-3xl border shadow-sm overflow-hidden flex flex-col">
-                <div class="p-5 border-b bg-slate-50 flex flex-wrap justify-between items-center gap-3">
-                    <div class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <div class="p-4 sm:p-5 border-b bg-slate-50 flex flex-wrap justify-between items-center gap-2.5">
+                    <div class="font-bold text-slate-800 text-xs sm:text-sm flex items-center gap-2 flex-wrap">
                         <span>รายการโพยของเครื่องนี้ (<span id="rec-tab-count">0</span>)</span>
                         <select id="filter-customer-select" onchange="refreshAllViews()" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none">
                             <option value="all">👥 ลูกค้าทั้งหมด</option>
                         </select>
                     </div>
-                    <div class="flex gap-2">
-                        <button onclick="sendEntriesToDealer()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow flex items-center gap-1.5">
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="sendEntriesToDealer()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow flex items-center gap-1.5">
                             <i class="fa-solid fa-paper-plane"></i> ส่งโพยเข้าเจ้ามือ
                         </button>
-                        <button onclick="copyCustomerSlip()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow flex items-center gap-1.5">
+                        <button onclick="copyCustomerSlip()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow flex items-center gap-1.5">
                             <i class="fa-regular fa-copy"></i> คัดลอกโพย
                         </button>
                     </div>
                 </div>
 
-                <div class="overflow-x-auto max-h-[460px] overflow-y-auto">
+                <div class="overflow-x-auto max-h-[480px] overflow-y-auto pb-8">
                     <table class="w-full text-left border-collapse">
                         <thead class="bg-slate-50 sticky top-0 border-b text-xs text-slate-500 uppercase z-10">
                             <tr>
-                                <th class="py-3 px-4">ลูกค้า / ตัวเลข</th>
-                                <th class="py-3 px-4">ประเภท</th>
-                                <th class="py-3 px-4 text-right">จำนวนเงิน</th>
-                                <th class="py-3 px-4 text-center">จัดการ</th>
+                                <th class="py-3 px-3 sm:px-4">ลูกค้า / ตัวเลข</th>
+                                <th class="py-3 px-3 sm:px-4">ประเภท</th>
+                                <th class="py-3 px-3 sm:px-4 text-right">จำนวนเงิน</th>
+                                <th class="py-3 px-3 sm:px-4 text-center">จัดการ</th>
                             </tr>
                         </thead>
                         <tbody id="rec-entries-tbody" class="divide-y text-sm"></tbody>
                     </table>
-                    <div id="rec-entries-empty" class="py-16 text-center text-slate-400">ยังไม่มีรายการโพยของเครื่องนี้</div>
+                    <div id="rec-entries-empty" class="py-14 text-center text-slate-400">ยังไม่มีรายการโพยของเครื่องนี้</div>
                 </div>
             </section>
         </div>
@@ -818,7 +869,7 @@
         let bossLimitRates = { '3ตัวตรง': 250, '3ตัวโต๊ด': 50, '2ตัว': 35, 'วิ่ง': 2 };
         let bigBossItems = [];
         let isDealerClosed = false;
-        let lottoDate = '2026-11-16';
+        let lottoDate = '2026-12-01';
         let maxPayoutBudget = 250000;
         let securityConfig = { dealerPin: '1234', bossPin: '5678' };
         let discountConfig = { defaultPct: 25, byCustomer: {} };
@@ -886,7 +937,7 @@
             if (data.bossRates) bossRates = data.bossRates;
             if (data.bossLimitRates) bossLimitRates = data.bossLimitRates;
             isDealerClosed = !!data.isDealerClosed;
-            lottoDate = data.lottoDate || '2026-11-16';
+            lottoDate = data.lottoDate || '2026-12-01';
             if (data.maxPayoutBudget !== undefined) maxPayoutBudget = data.maxPayoutBudget;
             if (data.securityConfig) {
                 securityConfig = {
@@ -1207,6 +1258,21 @@
             }
         }
 
+        function pickRecentCustomer(name) {
+            if (!name) return;
+            const input = document.getElementById('customer-note');
+            input.value = name;
+            syncRecorderCustomerDiscount();
+            document.getElementById('recent-customer-picker').value = '';
+            document.getElementById('smart-input').focus();
+        }
+
+        function clearCustomerName() {
+            document.getElementById('customer-note').value = '';
+            syncRecorderCustomerDiscount();
+            document.getElementById('customer-note').focus();
+        }
+
         function saveDefaultDiscount() {
             const val = parseFloat(document.getElementById('dealer-default-discount-input').value);
             if (isNaN(val) || val < 0 || val > 100) {
@@ -1278,9 +1344,9 @@
             ['recorder', 'dealer', 'bigboss'].forEach(m => {
                 document.getElementById(`page-${m}`).classList.toggle('hidden', m !== mode);
             });
-            document.getElementById('btn-mode-recorder').className = mode === 'recorder' ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-teal-900 shadow-md flex items-center gap-2 transition' : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition';
-            document.getElementById('btn-mode-dealer').className = mode === 'dealer' ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-purple-950 shadow-md flex items-center gap-2 transition relative' : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition relative';
-            document.getElementById('btn-mode-bigboss').className = mode === 'bigboss' ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-500 text-white shadow-md flex items-center gap-2 transition' : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-2 transition';
+            document.getElementById('btn-mode-recorder').className = mode === 'recorder' ? 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-teal-900 shadow-md flex items-center gap-1.5 transition' : 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-1.5 transition';
+            document.getElementById('btn-mode-dealer').className = mode === 'dealer' ? 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-purple-950 shadow-md flex items-center gap-1.5 transition relative' : 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-1.5 transition relative';
+            document.getElementById('btn-mode-bigboss').className = mode === 'bigboss' ? 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-500 text-white shadow-md flex items-center gap-1.5 transition' : 'px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:text-white flex items-center gap-1.5 transition';
             
             const badge = document.getElementById('mode-badge');
             if(mode === 'recorder') badge.textContent = '1. หน้าคนจดโพย';
@@ -1413,6 +1479,129 @@
             document.getElementById(btnId).classList.remove('hidden');
         }
 
+        function insertNewLine(inputId, btnId) {
+            const el = document.getElementById(inputId);
+            const val = el.value;
+            el.value = val + (val && !val.endsWith('\n') ? '\n' : '');
+            el.focus();
+            document.getElementById(btnId).classList.remove('hidden');
+        }
+
+        function backspaceLastToken(inputId, btnId) {
+            const el = document.getElementById(inputId);
+            const trimmed = el.value.replace(/\s+$/, '');
+            if (!trimmed) {
+                el.value = '';
+                document.getElementById(btnId).classList.add('hidden');
+                el.focus();
+                return;
+            }
+            const lastSpace = trimmed.lastIndexOf(' ');
+            const lastNewline = trimmed.lastIndexOf('\n');
+            const cutIdx = Math.max(lastSpace, lastNewline);
+            el.value = cutIdx >= 0 ? trimmed.slice(0, cutIdx + 1) : '';
+            if (!el.value) document.getElementById(btnId).classList.add('hidden');
+            el.focus();
+        }
+
+        function getUniquePermutations(str) {
+            if (str.length === 2) {
+                const rev = str[1] + str[0];
+                return [...new Set([str, rev])];
+            }
+            if (str.length === 3) {
+                const chars = str.split('');
+                const set = new Set();
+                for (let i = 0; i < 3; i++) {
+                    for (let j = 0; j < 3; j++) {
+                        if (j === i) continue;
+                        for (let k = 0; k < 3; k++) {
+                            if (k === i || k === j) continue;
+                            set.add(chars[i] + chars[j] + chars[k]);
+                        }
+                    }
+                }
+                return [...set];
+            }
+            return [str];
+        }
+
+        function applyFlipByMode(mode = 'auto') {
+            const el = document.getElementById('smart-input');
+            const lines = el.value.split(/\r?\n/);
+            if (lines.length === 0) return;
+            const lastIdx = lines.length - 1;
+            const currentLine = lines[lastIdx].trim();
+            if (!currentLine) return showToast('พิมพ์ตัวเลขก่อนกดกลับเลขครับ', 'warning');
+
+            let numPart = '';
+            let restPart = '';
+            if (currentLine.includes('=')) {
+                const idx = currentLine.indexOf('=');
+                numPart = currentLine.slice(0, idx).trim();
+                restPart = '=' + currentLine.slice(idx + 1).trim();
+            } else {
+                const m = currentLine.match(/^(\d{2,3})(.*)$/);
+                if (!m) return showToast('ใช้ได้กับเลข 2 หรือ 3 หลักครับ', 'warning');
+                numPart = m[1];
+                restPart = m[2] ? m[2] : '=';
+            }
+
+            if (mode === '6' && numPart.length !== 3) {
+                return showToast('ปุ่ม "6 กลับ" ใช้กับเลข 3 หลักครับ', 'warning');
+            }
+            if (mode === '3' && numPart.length === 3) {
+                const perms3 = getUniquePermutations(numPart).filter(p => p !== numPart).slice(0, 3);
+                if (perms3.length === 0) return showToast('เลขนี้ไม่มีตัวกลับอื่นครับ', 'info');
+                lines[lastIdx] = perms3.map(p => `${p}${restPart}`).join('\n');
+                el.value = lines.join('\n');
+                document.getElementById('clear-input-btn').classList.remove('hidden');
+                el.focus();
+                showToast(`สร้าง 3 กลับ (${perms3.length} เลข) ให้แล้ว`, 'success');
+                return;
+            }
+
+            const perms = getUniquePermutations(numPart).filter(p => p !== numPart);
+            if (perms.length === 0) return showToast('เลขเบิ้ล/ตอง ไม่มีตัวกลับอื่นครับ', 'info');
+
+            lines[lastIdx] = perms.map(p => `${p}${restPart}`).join('\n');
+            el.value = lines.join('\n');
+            document.getElementById('clear-input-btn').classList.remove('hidden');
+            el.focus();
+            showToast(`สร้าง ${mode === '6' ? '6 กลับ' : 'ตัวกลับ'} (${perms.length} เลข) ให้แล้ว`, 'success');
+        }
+
+        function smartApplyAmount(amt) {
+            const el = document.getElementById('smart-input');
+            const btnId = 'clear-input-btn';
+            let val = el.value;
+            if (!val.trim()) {
+                el.value = amt;
+            } else if (val.endsWith('=') || val.endsWith('*') || val.endsWith('×')) {
+                el.value = val + amt;
+            } else if (/\s$/.test(val) || /\n$/.test(val)) {
+                el.value = val + amt;
+            } else if (/=\d+$/.test(val)) {
+                el.value = val + '*' + amt;
+            } else if (/^\d{1,3}$/.test(val.trim())) {
+                el.value = val.trim() + '=' + amt;
+            } else {
+                el.value = val + ' ' + amt;
+            }
+            document.getElementById(btnId).classList.remove('hidden');
+            el.focus();
+        }
+
+        function handleSmartInputKeydown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                const quickSubmit = document.getElementById('enter-submits-bet')?.checked;
+                if (quickSubmit) {
+                    e.preventDefault();
+                    processSmartInput();
+                }
+            }
+        }
+
         function insertAmount(inputId, amt, btnId) {
             insertText(inputId, ' ' + amt, btnId);
         }
@@ -1533,7 +1722,7 @@
                 window.atomicAddEntries(parsed);
                 document.getElementById('smart-input').value = '';
                 clearInputBox('smart-input', 'clear-input-btn');
-                showToast(`เพิ่มสำเร็จ ${parsed.length} รายการ (แยกยอดเฉพาะเครื่องนี้)`, 'success');
+                showToast(`เพิ่มสำเร็จ ${parsed.length} รายการ`, 'success');
             } else {
                 showToast('⚠️ รูปแบบการพิมพ์ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'warning');
             }
@@ -2040,27 +2229,10 @@
             });
 
             const { totalGross, totalNetAfterCustomerDisc } = computeNetIntakeSummary();
-            const { rows } = computeRiskAggregates();
-            const riskMap = {};
-            rows.forEach(r => {
-                riskMap[`${r.number}|${r.type}`] = r;
-            });
-
-            let totalKeptGrossAll = 0;
             let grandTotalPrizeAll = 0;
-
             const customerDetails = {};
 
             entries.forEach(e => {
-                const key = `${e.number}|${e.type}`;
-                const riskInfo = riskMap[key] || { total: e.amount, unsentGross: e.amount, kept: e.amount, cutoff: 0 };
-
-                const unsentPool = riskInfo.unsentGross ?? riskInfo.total ?? 1;
-                const ratio = unsentPool > 0 ? Math.min(1, e.amount / unsentPool) : 0;
-                const custKeptAmt = riskInfo.kept * ratio;
-
-                totalKeptGrossAll += custKeptAmt;
-
                 const winInfo = checkEntryWin(e, win3Top, win2Top, rawBottom2, payoutRates);
                 if (winInfo) {
                     const totalCustomerPrize = winInfo.prize;
@@ -2087,16 +2259,9 @@
                 : computeBigBossPayoutForNumbers(win3Top, rawBottom2);
             const grandTotalBossPrize = bossCalc.totalBossPayout;
 
-            // 1. บังคับหักยอดถูกรางวัลส่วนที่เจ้าใหญ่ต้องจ่ายคืนออกจากยอดรางวัลรวมของลูกค้าเสมอ
             const dealerPayOwnPrize = Math.max(0, grandTotalPrizeAll - grandTotalBossPrize);
-
-            // 2. ยอดรับสู้สุทธิหลังหัก % คนส่งโพย และหักยอดส่งเจ้าใหญ่สุทธิหลังหัก % เจ้าใหญ่
             const netDealerRetainedAfterDisc = totalNetAfterCustomerDisc - bossCalc.netClean;
-
-            // 3. กำไร/ขาดทุนสุทธิ (ฐานเงินจริงหลังหัก % ทุกฝั่ง)
             const netProfitReal = netDealerRetainedAfterDisc - dealerPayOwnPrize;
-
-            // 4. กำไร/ขาดทุนเทียบฐานยอดเต็ม (ก่อนหัก % คนส่ง และคิดยอดส่งเจ้าใหญ่เต็ม)
             const grossRetained = Math.max(0, totalGross - bossCalc.totalGross);
             const netProfitGrossBasis = grossRetained - dealerPayOwnPrize;
 
@@ -2736,7 +2901,6 @@
                 btnClose.textContent = 'ปิดรับแทง';
             }
 
-            // ยอดรวมของเจ้ามือ (รวมทุกเครื่อง)
             let dealerTotalAll = 0, sum2Up = 0, sum2Down = 0, sum3Str = 0, sum3Tod = 0, sumRunUp = 0, sumRunDown = 0;
             entries.forEach(e => {
                 dealerTotalAll += e.amount;
@@ -2759,7 +2923,6 @@
             document.getElementById('dlr-sum-runup').textContent = sumRunUp.toLocaleString('th-TH');
             document.getElementById('dlr-sum-rundown').textContent = sumRunDown.toLocaleString('th-TH');
 
-            // ยอดหน้า 1. คนจดโพย ("แยกยอดใครยอดมัน" เฉพาะเครื่องนี้)
             const ownEntries = getOwnDeviceEntries(entries);
             let recTotal = 0, rec2Up = 0, rec2Down = 0, rec3All = 0, recRun = 0;
             ownEntries.forEach(e => {
@@ -2779,6 +2942,12 @@
             document.getElementById('rec-sum-run').textContent = recRun.toLocaleString('th-TH');
 
             const ownCustNames = [...new Set(ownEntries.map(e => e.customer || 'ทั่วไป'))];
+            const recentPicker = document.getElementById('recent-customer-picker');
+            if (recentPicker) {
+                recentPicker.innerHTML = `<option value="">รายชื่อเดิม</option>` +
+                    ownCustNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+            }
+
             const filterSelect = document.getElementById('filter-customer-select');
             const currentFilter = filterSelect.value;
             filterSelect.innerHTML = `<option value="all">👥 ลูกค้าของเครื่องนี้ (${ownCustNames.length})</option>` + 
@@ -2787,7 +2956,6 @@
             const selectedCustFilter = filterSelect.value;
             const filteredEntries = selectedCustFilter === 'all' ? ownEntries : ownEntries.filter(e => (e.customer || 'ทั่วไป') === selectedCustFilter);
 
-            // สรุปยอดคนจดส่งรวม % ที่หน้าเจ้ามือ (รวมทุกเครื่อง)
             const custMap = {};
             entries.forEach(e => {
                 const name = e.customer || 'ทั่วไป';
@@ -2883,14 +3051,14 @@
                         : null;
                     return `
                         <tr class="${winInfo ? 'bg-emerald-50/90' : 'hover:bg-slate-50'} transition">
-                            <td class="py-3 px-4 font-bold number-font">
+                            <td class="py-3 px-3 sm:px-4 font-bold number-font">
                                 ${item.number}
                                 ${winInfo ? `<span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-full ml-1">🎉 ถูก +${winInfo.prize.toLocaleString('th-TH')} ฿</span>` : ''}
-                                <span class="text-xs text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-lg ml-1.5 font-normal border border-sky-100">${escapeHtml(item.customer)}</span>
+                                <span class="text-xs text-sky-700 bg-sky-50 px-2 py-0.5 rounded-lg ml-1 font-normal border border-sky-100">${escapeHtml(item.customer)}</span>
                             </td>
-                            <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 font-medium">${item.type}</span></td>
-                            <td class="py-3 px-4 text-right font-bold number-font">${item.amount.toLocaleString('th-TH')}</td>
-                            <td class="py-3 px-4 text-center space-x-1">
+                            <td class="py-3 px-3 sm:px-4"><span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 font-medium">${item.type}</span></td>
+                            <td class="py-3 px-3 sm:px-4 text-right font-bold number-font">${item.amount.toLocaleString('th-TH')}</td>
+                            <td class="py-3 px-3 sm:px-4 text-center whitespace-nowrap space-x-1">
                                 <button onclick="openEditModal('${item.id}')" class="text-teal-600 hover:text-teal-800 font-semibold text-xs bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-xl transition">แก้ไข</button>
                                 <button onclick="deleteEntry('${item.id}')" class="text-rose-600 hover:text-rose-800 font-semibold text-xs bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-xl transition">ลบ</button>
                             </td>
@@ -2962,6 +3130,13 @@
         window.addCustomerSpecificDiscount = addCustomerSpecificDiscount;
         window.removeCustomerSpecificDiscount = removeCustomerSpecificDiscount;
         window.syncRecorderCustomerDiscount = syncRecorderCustomerDiscount;
+        window.pickRecentCustomer = pickRecentCustomer;
+        window.clearCustomerName = clearCustomerName;
+        window.insertNewLine = insertNewLine;
+        window.backspaceLastToken = backspaceLastToken;
+        window.applyFlipByMode = applyFlipByMode;
+        window.smartApplyAmount = smartApplyAmount;
+        window.handleSmartInputKeydown = handleSmartInputKeydown;
     </script>
 </body>
 </html>
