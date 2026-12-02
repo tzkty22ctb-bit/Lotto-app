@@ -365,7 +365,6 @@
          2. หน้าเจ้ามือ (รวมยอดทุกเครื่อง)
          ===================================================================== -->
     <div id="page-dealer" class="hidden max-w-7xl mx-auto px-4 py-6 space-y-6">
-        <!-- แถบเช็กสมดุลยอด (Audit Check) -->
         <div id="dealer-audit-banner" class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
             <div class="flex items-center gap-2 font-bold text-emerald-900">
                 <i class="fa-solid fa-shield-check text-emerald-600 text-sm"></i>
@@ -375,7 +374,6 @@
             <span id="audit-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-200 text-emerald-950">สมดุล</span>
         </div>
 
-        <!-- แจ้งเตือนเลขที่คัดส่งเจ้าใหญ่ไปแล้วแต่ยังคีย์ตามเข้าหน้าคนจดไม่ครบ -->
         <div id="unmatched-boss-alert-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 sm:p-5 space-y-2.5 shadow-sm">
             <div class="flex items-center justify-between flex-wrap gap-2">
                 <div class="flex items-center gap-2 text-amber-950 font-bold text-sm">
@@ -582,7 +580,6 @@
                 </div>
             </div>
 
-            <!-- ติ๊กเลือกคัดส่งเจ้าใหญ่หลายเลขพร้อมกันในตารางความเสี่ยง -->
             <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
                 <div class="p-4 border-b bg-slate-50 flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5">
@@ -703,7 +700,6 @@
             </div>
         </div>
 
-        <!-- แท็บใหม่: บันทึกกำไรขาดทุนของแต่ละงวด (แยกไม่หายเมื่อล้างงวด + มีปุ่มลบเฉพาะส่วนนี้) -->
         <div id="dlr-panel-ledger" class="hidden space-y-5">
             <div class="bg-white rounded-3xl border p-6 shadow-sm space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
@@ -757,7 +753,6 @@
             </div>
         </div>
 
-        <!-- แท็บตั้งค่ารหัสผ่าน & % ส่วนลดคนจดโพย -->
         <div id="dlr-panel-security" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-6 bg-white rounded-3xl border p-6 shadow-sm space-y-5">
                 <div>
@@ -1324,7 +1319,10 @@
         }
 
         function clearOwnDeviceEntries() {
-            const { entries } = window.getFirebaseData();
+            const { entries, isDealerClosed } = window.getFirebaseData();
+            if (isDealerClosed) {
+                return showToast('❌ เจ้ามือปิดรับแทงแล้ว ไม่สามารถล้างโพยได้', 'error');
+            }
             const own = getOwnDeviceEntries(entries);
             if (own.length === 0) return showToast('ไม่มีรายการโพยของเครื่องนี้ให้ล้าง', 'info');
             if (confirm(`ยืนยันล้างรายการโพยของเครื่องนี้ทั้งหมด ${own.length} รายการหรือไม่?`)) {
@@ -1595,7 +1593,7 @@
             const { isDealerClosed } = window.getFirebaseData();
             const nextState = !isDealerClosed;
             window.atomicUpdateMeta({ isDealerClosed: nextState });
-            showToast(nextState ? '🔴 ปิดรับแทงแล้ว' : '🟢 เปิดรับแทงปกติ', nextState ? 'warning' : 'success');
+            showToast(nextState ? '🔴 ปิดรับแทงแล้ว (ล็อกการเพิ่ม/แก้ไข/ลบโพย)' : '🟢 เปิดรับแทงปกติ', nextState ? 'warning' : 'success');
         }
 
         function checkNumberRestriction(num, type) {
@@ -1992,7 +1990,10 @@
         }
 
         function openEditModal(id) {
-            const { entries } = window.getFirebaseData();
+            const { entries, isDealerClosed } = window.getFirebaseData();
+            if (isDealerClosed) {
+                return showToast('❌ เจ้ามือปิดรับแทงแล้ว ไม่สามารถแก้ไขตัวเลขได้', 'error');
+            }
             const item = entries.find(e => e.id === id);
             if (!item) return;
             document.getElementById('edit-item-id').value = item.id;
@@ -2002,13 +2003,22 @@
         }
 
         function saveEditedItem() {
+            const { isDealerClosed, entries } = window.getFirebaseData();
+            if (isDealerClosed) {
+                toggleModal('edit-modal', false);
+                return showToast('❌ เจ้ามือปิดรับแทงแล้ว ไม่สามารถแก้ไขตัวเลขได้', 'error');
+            }
+
             const id = document.getElementById('edit-item-id').value;
-            const { entries } = window.getFirebaseData();
             const item = entries.find(e => e.id === id);
             if (item) {
                 const num = document.getElementById('edit-item-num').value.trim();
                 const amt = parseInt(document.getElementById('edit-item-amt').value) || 0;
                 
+                if (!/^\d{1,3}$/.test(num) || amt <= 0) {
+                    return showToast('⚠️ กรุณาระบุตัวเลขและจำนวนเงินให้ถูกต้อง', 'warning');
+                }
+
                 if (checkNumberRestriction(num, item.type) === 'closed') {
                     showToast('❌ ไม่สามารถแก้ไขได้เนื่องจากเป็นเลขปิดรับ', 'error');
                     return;
@@ -2022,6 +2032,10 @@
         }
 
         function deleteEntry(id) {
+            const { isDealerClosed } = window.getFirebaseData();
+            if (isDealerClosed) {
+                return showToast('❌ เจ้ามือปิดรับแทงแล้ว ไม่สามารถลบรายการได้', 'error');
+            }
             window.atomicDeleteEntry(id);
             showToast('ลบรายการแล้ว', 'info');
         }
@@ -3729,6 +3743,12 @@
                     const winInfo = (announcedResult && announcedResult.win3Top && announcedResult.win2Bottom)
                         ? checkEntryWin(item, announcedResult.win3Top, announcedResult.win2Top || announcedResult.win3Top.slice(-2), announcedResult.win2Bottom, payoutRates)
                         : null;
+                    const actionButtonsHtml = isDealerClosed
+                        ? `<span class="text-[11px] font-semibold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-200">ปิดรับ</span>`
+                        : `
+                            <button onclick="openEditModal('${item.id}')" class="text-teal-600 hover:text-teal-800 font-semibold text-xs bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-xl transition">แก้ไข</button>
+                            <button onclick="deleteEntry('${item.id}')" class="text-rose-600 hover:text-rose-800 font-semibold text-xs bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-xl transition">ลบ</button>
+                        `;
                     return `
                         <tr class="${winInfo ? 'bg-emerald-50/90' : 'hover:bg-slate-50'} transition">
                             <td class="py-3 px-3 sm:px-4 font-bold number-font">
@@ -3739,8 +3759,7 @@
                             <td class="py-3 px-3 sm:px-4"><span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 font-medium">${item.type}</span></td>
                             <td class="py-3 px-3 sm:px-4 text-right font-bold number-font">${item.amount.toLocaleString('th-TH')}</td>
                             <td class="py-3 px-3 sm:px-4 text-center whitespace-nowrap space-x-1">
-                                <button onclick="openEditModal('${item.id}')" class="text-teal-600 hover:text-teal-800 font-semibold text-xs bg-teal-50 hover:bg-teal-100 px-2.5 py-1.5 rounded-xl transition">แก้ไข</button>
-                                <button onclick="deleteEntry('${item.id}')" class="text-rose-600 hover:text-rose-800 font-semibold text-xs bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-xl transition">ลบ</button>
+                                ${actionButtonsHtml}
                             </td>
                         </tr>
                     `;
@@ -3770,9 +3789,9 @@
         }
 
         function confirmClearAll() {
-            if (confirm('ยืนยันการล้างข้อมูลโพยและเลขอั้นของงวดนี้หรือไม่? (ประวัติกำไรขาดทุน รหัสผ่าน และส่วนลดจะยังอยู่)')) {
+            if (confirm('ยืนยันการล้างข้อมูลทั้งหมดของงวดนี้ (โพยทุกเครื่อง, ยอดส่งเจ้าใหญ่, เลขอั้น และเพดานรับสู้) หรือไม่? ประวัติกำไรขาดทุนจะยังคงอยู่')) {
                 window.resetAllDatabase();
-                showToast('ล้างข้อมูลงวดเรียบร้อย (ประวัติกำไรขาดทุนไม่หาย)', 'info');
+                showToast('ล้างข้อมูลงวดเรียบร้อยแล้ว', 'info');
             }
         }
 
@@ -3782,12 +3801,12 @@
 
         function showToast(msg, type = 'info') {
             const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', warning: 'bg-amber-500', info: 'bg-slate-800' };
-            toast.className = `${colors[type]} text-white px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold pointer-events-auto transition-all transform duration-300`;
-            toast.textContent = msg;
-            container.appendChild(toast);
-            setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+            const div = document.createElement('div');
+            const bgMap = { success: 'bg-emerald-600', error: 'bg-rose-600', warning: 'bg-amber-500', info: 'bg-slate-800' };
+            div.className = `${bgMap[type]} text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-lg pointer-events-auto transition-all`;
+            div.textContent = msg;
+            container.appendChild(div);
+            setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 300); }, 3000);
         }
     </script>
 </body>
