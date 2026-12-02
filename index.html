@@ -118,7 +118,7 @@
                         <i class="fa-solid fa-landmark text-blue-300"></i> 3. เจ้าใหญ่
                     </button>
                 </div>
-                <button onclick="requestProtectedAction('clearAll')" class="p-2.5 sm:p-3 rounded-2xl bg-white/10 hover:bg-rose-600 text-white transition border border-white/10 flex items-center gap-1" title="ล็อกด้วยรหัสผ่านเจ้ามือ - ล้างข้อมูลทั้งหมด">
+                <button onclick="requestProtectedAction('clearAll')" class="p-2.5 sm:p-3 rounded-2xl bg-white/10 hover:bg-rose-600 text-white transition border border-white/10 flex items-center gap-1" title="ล็อกด้วยรหัสผ่านเจ้ามือ - ล้างข้อมูลงวดนี้ (ประวัติกำไรขาดทุนไม่หาย)">
                     <i class="fa-regular fa-trash-can"></i>
                     <i class="fa-solid fa-lock text-[10px] text-amber-300"></i>
                 </button>
@@ -127,7 +127,7 @@
     </header>
 
     <!-- =====================================================================
-         1. หน้าคนจดโพย (ปรับปรุงให้คีย์ไวบนมือถือ + 6กลับ/3กลับ/กลับ2ตัว + 22 ราคา)
+         1. หน้าคนจดโพย
          ===================================================================== -->
     <div id="page-recorder" class="max-w-7xl mx-auto px-4 py-5 space-y-5">
         <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -323,6 +323,9 @@
                         <button onclick="copyCustomerSlip()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 shadow flex items-center gap-1.5">
                             <i class="fa-regular fa-copy"></i> คัดลอกโพย
                         </button>
+                        <button onclick="clearOwnDeviceEntries()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-broom"></i> ล้างโพยเครื่องนี้
+                        </button>
                     </div>
                 </div>
 
@@ -356,6 +359,19 @@
                 <span id="audit-balance-text" class="font-normal">กำลังตรวจสอบความสมดุลยอด...</span>
             </div>
             <span id="audit-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-200 text-emerald-950">สมดุล</span>
+        </div>
+
+        <!-- ฟีเจอร์ 1: แจ้งเตือนเลขที่คัดส่งเจ้าใหญ่ไปแล้วแต่ยังคีย์ตามเข้าหน้าคนจดไม่ครบ -->
+        <div id="unmatched-boss-alert-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-4 sm:p-5 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2 text-amber-950 font-bold text-sm">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                    <span>แจ้งเตือน: มีเลขที่ส่งเจ้าใหญ่ไปแล้ว แต่ยอดที่คีย์เข้าหน้าคนจดยังไม่ครบ</span>
+                </div>
+                <span id="unmatched-boss-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-200 text-amber-950">0 รายการ</span>
+            </div>
+            <p class="text-xs text-amber-800">เหมาะสำหรับช่วงที่รีบคีย์ส่งเจ้าใหญ่ไปก่อนแล้วตามเก็บโพยทีหลัง เพื่อกันลืมคีย์เลขที่ส่งไปแล้วเข้าหน้าคนจดโพย</p>
+            <div id="unmatched-boss-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
         </div>
 
         <section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
@@ -451,7 +467,7 @@
                 <div class="grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="insertText('dealer-bigboss-input', ' โต๊ด ', 'clear-dealer-bb-btn')" class="py-2.5 bg-purple-50 text-purple-700 rounded-xl font-semibold text-xs">โต๊ด</button>
                     <button type="button" onclick="insertText('dealer-bigboss-input', ' วิ่งบน ', 'clear-dealer-bb-btn')" class="py-2.5 bg-rose-50 text-rose-700 rounded-xl font-semibold text-xs">วิ่งบน</button>
-                    <button type="button" onclick="insertText('dealer-bigboss-input', ' วิ่งล่าง ', 'clear-dealer-bb-btn')" class="py-2.5 bg-pink-50 text-pink-700 rounded-xl font-semibold text-xs">วิ่งล่าง</button>
+                    <button type="button" onclick="insertText('dealer-bigboss-input', ' วิ่งล่าง ', 'clear-dealer-bb-btn')" class="py-2.5 bg-pink-50 text-rose-700 rounded-xl font-semibold text-xs">วิ่งล่าง</button>
                 </div>
                 <div class="grid grid-cols-5 gap-1.5">
                     <button type="button" onclick="insertAmount('dealer-bigboss-input', '10', 'clear-dealer-bb-btn')" class="py-2.5 bg-amber-50 text-amber-800 rounded-xl font-bold text-xs number-font">+10</button>
@@ -468,11 +484,12 @@
             </div>
         </div>
 
+        <!-- ฟีเจอร์ 4: สรุปยอดคนจดส่งรวม % + สถานะการส่งเจ้าใหญ่ -->
         <div class="bg-white rounded-3xl border p-6 shadow-sm space-y-4">
             <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
-                <i class="fa-solid fa-users text-purple-600"></i> สรุปยอดคนจดส่งรวม % (Dealer Net Summary)
+                <i class="fa-solid fa-users text-purple-600"></i> สรุปยอดคนจดส่งรวม % & สถานะการส่งเจ้าใหญ่
             </h3>
-            <div id="dealer-customer-summary-box" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+            <div id="dealer-customer-summary-box" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-3xl border shadow-sm">
@@ -481,6 +498,7 @@
                 <button id="dlr-subtab-limits" onclick="switchDealerSubTab('limits')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">เลขอั้น & เลขปิด</button>
                 <button id="dlr-subtab-rates" onclick="switchDealerSubTab('rates')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">ตั้งค่าอัตราจ่าย</button>
                 <button id="dlr-subtab-payout" onclick="switchDealerSubTab('payout')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">ตรวจรางวัล & กำไรขาดทุน</button>
+                <button id="dlr-subtab-ledger" onclick="switchDealerSubTab('ledger')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">📒 บันทึกกำไรขาดทุนรายงวด</button>
                 <button id="dlr-subtab-security" onclick="switchDealerSubTab('security')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">🔐 ตั้งค่ารหัสผ่าน & ส่วนลด</button>
                 <button id="dlr-subtab-report" onclick="switchDealerSubTab('report')" class="px-4 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:bg-slate-100 transition">📊 ออกรายงานประจำงวด</button>
             </div>
@@ -549,13 +567,36 @@
                     <span class="text-slate-600">กำลังประเมินภาระจ่ายสูงสุดต่อตัวเลขจากยอดรับสู้...</span>
                 </div>
             </div>
+
+            <!-- ฟีเจอร์ 2: ปุ่มติ๊กเลือกคัดส่งเจ้าใหญ่หลายเลขพร้อมกันในตารางความเสี่ยง -->
             <div class="bg-white rounded-3xl border shadow-sm overflow-hidden">
-                <table class="w-full text-left border-collapse">
-                    <thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase">
-                        <tr><th class="py-3.5 px-4">ตัวเลข</th><th class="py-3.5 px-4">ประเภท</th><th class="py-3.5 px-4 text-right">ยอดรับทั้งหมด</th><th class="py-3.5 px-4 text-right text-emerald-700">รับเอง (สู้)</th><th class="py-3.5 px-4 text-right text-rose-700">รอส่งเจ้าใหญ่</th></tr>
-                    </thead>
-                    <tbody id="dlr-risk-tbody" class="divide-y text-sm"></tbody>
-                </table>
+                <div class="p-4 border-b bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer select-none">
+                            <input type="checkbox" id="select-all-risk-rows" onchange="toggleSelectAllRiskRows(this.checked)" class="w-4 h-4 text-purple-600 rounded">
+                            <span>เลือกทั้งหมด</span>
+                        </label>
+                        <span id="selected-risk-count-label" class="text-xs text-slate-500">(เลือกแล้ว 0 เลข)</span>
+                    </div>
+                    <button type="button" onclick="sendSelectedRiskToBigBoss()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-paper-plane"></i> ส่งเลขที่เลือกเข้าเจ้าใหญ่
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase">
+                            <tr>
+                                <th class="py-3.5 px-3 w-10 text-center">เลือก</th>
+                                <th class="py-3.5 px-4">ตัวเลข</th>
+                                <th class="py-3.5 px-4">ประเภท</th>
+                                <th class="py-3.5 px-4 text-right">ยอดรับทั้งหมด</th>
+                                <th class="py-3.5 px-4 text-right text-emerald-700">รับเอง (สู้)</th>
+                                <th class="py-3.5 px-4 text-right text-rose-700">รอส่งเจ้าใหญ่</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dlr-risk-tbody" class="divide-y text-sm"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -618,6 +659,9 @@
                         <div><label class="text-xs text-slate-500 block mb-1">2 ตัวล่าง</label><input type="text" id="res-bottom2" placeholder="เช่น 89" class="w-full px-4 py-3 border rounded-2xl font-bold text-center number-font"></div>
                     </div>
                     <button onclick="calculateWinnersAndProfit()" class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow">คำนวณผลรางวัล & ส่งผลขึ้นหน้าคนจด</button>
+                    <button type="button" onclick="saveCurrentPeriodToLedger()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-bookmark"></i> บันทึกกำไร/ขาดทุนของงวดนี้เก็บไว้
+                    </button>
                 </div>
                 <div class="lg:col-span-7 bg-white rounded-3xl border p-6 shadow-sm space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
@@ -642,6 +686,60 @@
             <div class="bg-white rounded-3xl border shadow-sm p-6 space-y-4">
                 <h4 class="font-bold text-slate-800 text-sm">รายละเอียดการถูกรางวัลแยกตามรายชื่อคนส่ง (กระจายสัดส่วนสู้จริง)</h4>
                 <div id="winners-by-customer-list" class="space-y-4 text-xs"></div>
+            </div>
+        </div>
+
+        <!-- แท็บใหม่: บันทึกกำไรขาดทุนของแต่ละงวด (แยกไม่หายเมื่อล้างงวด + มีปุ่มลบเฉพาะส่วนนี้) -->
+        <div id="dlr-panel-ledger" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl border p-6 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-purple-950 flex items-center gap-2">
+                            <i class="fa-solid fa-book-open text-emerald-600"></i> บันทึกกำไรขาดทุนของแต่ละงวด
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-0.5">ข้อมูลส่วนนี้แยกเก็บถาวร ไม่ถูกลบเมื่อกดล้างข้อมูลงวด และสามารถกดลบเฉพาะรายการในตารางนี้ได้เอง</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="saveCurrentPeriodToLedger()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i> บันทึกงวดปัจจุบันลงสมุด
+                        </button>
+                        <button type="button" onclick="clearAllLedgerHistory()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-regular fa-trash-can"></i> ลบประวัติทั้งหมด
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-2xl bg-slate-50 border">
+                        <div class="text-xs text-slate-500">จำนวนงวดที่บันทึกไว้</div>
+                        <div id="ledger-count-val" class="text-2xl font-extrabold text-slate-900 number-font mt-1">0 งวด</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+                        <div class="text-xs text-indigo-800">ยอดรับสุทธิรวมทุกงวดที่บันทึก</div>
+                        <div id="ledger-total-intake-val" class="text-2xl font-extrabold text-indigo-900 number-font mt-1">0 ฿</div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                        <div class="text-xs text-emerald-800 font-bold">กำไร/ขาดทุนสะสมทุกงวดที่บันทึก</div>
+                        <div id="ledger-total-profit-val" class="text-2xl font-extrabold text-emerald-700 number-font mt-1">0 ฿</div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto border rounded-2xl">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="bg-slate-50 border-b text-xs text-slate-500 uppercase">
+                            <tr>
+                                <th class="py-3 px-4">งวดวันที่</th>
+                                <th class="py-3 px-4 text-center">ผลรางวัล</th>
+                                <th class="py-3 px-4 text-right">รับสุทธิ</th>
+                                <th class="py-3 px-4 text-right">จ่ายรางวัล</th>
+                                <th class="py-3 px-4 text-right">กำไร/ขาดทุนสุทธิ</th>
+                                <th class="py-3 px-4 text-center">ลบเฉพาะงวดนี้</th>
+                            </tr>
+                        </thead>
+                        <tbody id="period-ledger-tbody" class="divide-y text-xs sm:text-sm"></tbody>
+                    </table>
+                    <div id="period-ledger-empty" class="py-10 text-center text-slate-400 text-xs">ยังไม่มีประวัติกำไรขาดทุนที่บันทึกไว้</div>
+                </div>
             </div>
         </div>
 
@@ -869,7 +967,7 @@
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                 <div><label class="text-xs text-slate-500 block mb-1">ผล 3 ตัวบน</label><input type="text" id="boss-res-top3" placeholder="เช่น 456" class="w-full px-4 py-2.5 border rounded-2xl font-bold text-center number-font"></div>
-                <div><label class="text-xs text-slate-500 block mb-1">ผล 2 ตัวล่าง</label><input type="text" id="boss-res-bottom2" placeholder="เช่น 89" class="w-full px-4 py-3 border rounded-2xl font-bold text-center number-font"></div>
+                <div><label class="text-xs text-slate-500 block mb-1">ผล 2 ตัวล่าง</label><input type="text" id="boss-res-bottom2" placeholder="เช่น 89" class="w-full px-4 py-2.5 border rounded-2xl font-bold text-center number-font"></div>
                 <button onclick="calculateBossPayout()" class="py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow">คำนวณเงินรางวัลเจ้าใหญ่</button>
             </div>
             <div id="boss-payout-result-box" class="pt-2 text-xs text-slate-600 space-y-2"></div>
@@ -922,6 +1020,7 @@
         let securityConfig = { dealerPin: '1234', bossPin: '5678' };
         let discountConfig = { defaultPct: 25, byCustomer: {} };
         let announcedResult = null;
+        let periodLedger = [];
 
         function buildFullPayload() {
             const entriesMap = {};
@@ -946,7 +1045,8 @@
                 maxPayoutBudget,
                 securityConfig,
                 discountConfig,
-                announcedResult
+                announcedResult,
+                periodLedger
             };
         }
 
@@ -1000,6 +1100,9 @@
                 };
             }
             announcedResult = data.announcedResult || null;
+            if (Array.isArray(data.periodLedger)) {
+                periodLedger = data.periodLedger;
+            }
         }
 
         function loadFromLocalStorage() {
@@ -1062,6 +1165,22 @@
             refreshAllViews();
         };
 
+        window.atomicClearOwnDeviceEntries = function() {
+            const updates = {};
+            entries = entries.filter(e => {
+                if (e.deviceId === currentDeviceId) {
+                    updates[`entries_map/${e.id}`] = null;
+                    return false;
+                }
+                return true;
+            });
+            saveToLocalBackup();
+            if (Object.keys(updates).length > 0) {
+                update(ref(db, 'lotto_data_v21'), updates).catch(() => {});
+            }
+            refreshAllViews();
+        };
+
         window.atomicMarkDeviceEntriesSent = function() {
             const updates = {};
             entries.forEach(e => {
@@ -1110,12 +1229,14 @@
             if (partialFields.securityConfig !== undefined) securityConfig = partialFields.securityConfig;
             if (partialFields.discountConfig !== undefined) discountConfig = partialFields.discountConfig;
             if (partialFields.announcedResult !== undefined) announcedResult = partialFields.announcedResult;
+            if (partialFields.periodLedger !== undefined) periodLedger = partialFields.periodLedger;
 
             saveToLocalBackup();
             update(ref(db, 'lotto_data_v21'), partialFields).catch(() => {});
             refreshAllViews();
         };
 
+        // ล้างเฉพาะข้อมูลงวด แต่คงประวัติ periodLedger, securityConfig, discountConfig ไว้ไม่ให้หาย
         window.resetAllDatabase = function() {
             entries = [];
             specialNumbers = [];
@@ -1154,6 +1275,7 @@
             securityConfig,
             discountConfig,
             announcedResult,
+            periodLedger,
             currentDeviceId
         });
     </script>
@@ -1161,12 +1283,24 @@
     <script>
         let lastBossPayoutText = '';
         let lastComputedBossPrize = null;
+        let lastComputedPeriodSummary = null;
         let isDealerUnlocked = false;
         let isBigBossUnlocked = false;
+        const selectedRiskKeys = new Set();
 
         function getOwnDeviceEntries(allEntries) {
             const { currentDeviceId } = window.getFirebaseData();
             return (allEntries || []).filter(e => e && e.deviceId === currentDeviceId);
+        }
+
+        function clearOwnDeviceEntries() {
+            const { entries } = window.getFirebaseData();
+            const own = getOwnDeviceEntries(entries);
+            if (own.length === 0) return showToast('ไม่มีรายการโพยของเครื่องนี้ให้ล้าง', 'info');
+            if (confirm(`ยืนยันล้างรายการโพยของเครื่องนี้ทั้งหมด ${own.length} รายการหรือไม่?`)) {
+                window.atomicClearOwnDeviceEntries();
+                showToast('ล้างโพยของเครื่องนี้เรียบร้อยแล้ว', 'success');
+            }
         }
 
         function formatThaiDate(dateStr) {
@@ -1211,8 +1345,8 @@
                 iconEl.className = 'w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg';
                 iconEl.innerHTML = '<i class="fa-solid fa-landmark"></i>';
             } else if (action === 'clearAll') {
-                titleEl.textContent = 'ยืนยันล้างข้อมูลทั้งหมด';
-                descEl.textContent = 'กรุณากรอกรหัสผ่านเจ้ามือเพื่อปลดล็อกปุ่มลบข้อมูล';
+                titleEl.textContent = 'ยืนยันล้างข้อมูลงวดนี้';
+                descEl.textContent = 'กรุณากรอกรหัสผ่านเจ้ามือ (ประวัติกำไรขาดทุนจะไม่ถูกลบ)';
                 iconEl.className = 'w-11 h-11 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg';
                 iconEl.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
             }
@@ -1405,11 +1539,12 @@
             if (mode === 'dealer') {
                 generatePeriodReportText();
                 renderNumberByOwnerInspector();
+                renderPeriodLedger();
             }
         }
 
         function switchDealerSubTab(subtab) {
-            ['risk', 'limits', 'rates', 'payout', 'security', 'report'].forEach(t => {
+            ['risk', 'limits', 'rates', 'payout', 'ledger', 'security', 'report'].forEach(t => {
                 const isMatch = (t === subtab);
                 const panel = document.getElementById(`dlr-panel-${t}`);
                 if (panel) panel.classList.toggle('hidden', !isMatch);
@@ -1423,6 +1558,7 @@
                 }
             });
             if (subtab === 'report') generatePeriodReportText();
+            if (subtab === 'ledger') renderPeriodLedger();
         }
 
         function toggleDealerCloseStatus() {
@@ -1598,7 +1734,6 @@
                 restPart = m[2] ? m[2] : '=';
             }
 
-            // สร้างชุดตัวกลับทั้งหมด โดยรวมเลขที่พิมพ์เป็นตัวแรกด้วยเสมอ
             const allPerms = getUniquePermutations(numPart);
 
             if (mode === '2') {
@@ -2005,6 +2140,7 @@
                 const key = `${e.number}|${e.type}`;
                 if (!map[key]) {
                     map[key] = {
+                        key,
                         number: e.number,
                         type: e.type,
                         grossTotal: 0,
@@ -2018,6 +2154,7 @@
                 const key = `${bb.number}|${bb.type}`;
                 if (!map[key]) {
                     map[key] = {
+                        key,
                         number: bb.number,
                         type: bb.type,
                         grossTotal: 0,
@@ -2041,6 +2178,7 @@
                 totalCutoff += newCutoff;
 
                 return {
+                    key: item.key,
                     number: item.number,
                     type: item.type,
                     total: item.grossTotal,
@@ -2054,6 +2192,41 @@
             }).sort((a, b) => b.total - a.total);
 
             return { rows, totalKept, totalCutoff };
+        }
+
+        // ฟีเจอร์ 1: ตรวจจับเลขที่ส่งเจ้าใหญ่ไปแล้วแต่ยังคีย์ตามเข้าหน้าคนจดไม่ครบ
+        function renderUnmatchedBossAlert(rows) {
+            const box = document.getElementById('unmatched-boss-alert-box');
+            const listEl = document.getElementById('unmatched-boss-list');
+            const badgeEl = document.getElementById('unmatched-boss-count-badge');
+            if (!box || !listEl || !badgeEl) return;
+
+            const unmatched = (rows || []).filter(r => r.sentBoss > r.total).map(r => ({
+                ...r,
+                missingIntake: r.sentBoss - r.total
+            }));
+
+            if (unmatched.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+            badgeEl.textContent = `${unmatched.length} รายการ`;
+            listEl.innerHTML = unmatched.map(u => `
+                <div class="bg-white border border-amber-300 rounded-2xl p-3 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="font-extrabold text-slate-900 number-font text-sm">${escapeHtml(u.number)}</span>
+                        <span class="text-slate-600 ml-1">(${escapeHtml(u.type)})</span>
+                        <div class="text-[11px] text-slate-500 mt-0.5">
+                            ส่งเจ้าใหญ่ <b>${u.sentBoss.toLocaleString('th-TH')}</b> | คีย์รับแล้ว <b>${u.total.toLocaleString('th-TH')}</b>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 font-bold number-font whitespace-nowrap">
+                        ขาดคีย์ ${u.missingIntake.toLocaleString('th-TH')} ฿
+                    </span>
+                </div>
+            `).join('');
         }
 
         function renderDealerAuditCheck(totalGross, totalKept, totalCutoff) {
@@ -2329,12 +2502,68 @@
             renderNumberByOwnerInspector();
         }
 
+        // ฟีเจอร์ 2: ติ๊กเลือกคัดส่งเจ้าใหญ่หลายเลขพร้อมกัน
+        function toggleRiskRowSelection(key, checked) {
+            if (checked) selectedRiskKeys.add(key);
+            else selectedRiskKeys.delete(key);
+            updateSelectedRiskLabel();
+        }
+
+        function toggleSelectAllRiskRows(checked) {
+            const { rows } = computeRiskAggregates();
+            selectedRiskKeys.clear();
+            if (checked) {
+                rows.forEach(r => selectedRiskKeys.add(r.key));
+            }
+            renderDealerRiskTable();
+        }
+
+        function updateSelectedRiskLabel() {
+            const lbl = document.getElementById('selected-risk-count-label');
+            if (lbl) lbl.textContent = `(เลือกแล้ว ${selectedRiskKeys.size} เลข)`;
+        }
+
+        function sendSelectedRiskToBigBoss() {
+            if (selectedRiskKeys.size === 0) {
+                return showToast('กรุณาติ๊กเลือกตัวเลขในตารางอย่างน้อย 1 รายการก่อนครับ', 'warning');
+            }
+            const { rows } = computeRiskAggregates();
+            const toSend = [];
+            rows.forEach(r => {
+                if (selectedRiskKeys.has(r.key)) {
+                    const sendAmt = r.cutoff > 0 ? r.cutoff : r.unsentGross;
+                    if (sendAmt > 0) {
+                        toSend.push({
+                            id: createUniqueId(),
+                            number: r.number,
+                            type: r.type,
+                            amount: sendAmt,
+                            fromBatchSelect: true
+                        });
+                    }
+                }
+            });
+
+            if (toSend.length === 0) {
+                return showToast('รายการที่เลือกมียอดคงเหลือส่งเจ้าใหญ่เป็น 0 บาทครับ', 'info');
+            }
+
+            window.atomicAddBigBossItems(toSend);
+            selectedRiskKeys.clear();
+            const selectAllCb = document.getElementById('select-all-risk-rows');
+            if (selectAllCb) selectAllCb.checked = false;
+            updateSelectedRiskLabel();
+            showToast(`ส่งเลขที่เลือกเข้าเจ้าใหญ่สำเร็จ ${toSend.length} รายการ`, 'success');
+        }
+
         function renderDealerRiskTable() {
             const { rows, totalKept, totalCutoff } = computeRiskAggregates();
             document.getElementById('dlr-sum-kept').textContent = totalKept.toLocaleString('th-TH');
             document.getElementById('dlr-sum-cutoff').textContent = totalCutoff.toLocaleString('th-TH');
             document.getElementById('dealer-alert-dot').classList.toggle('hidden', totalCutoff === 0);
             renderRiskBudgetAlert(rows);
+            renderUnmatchedBossAlert(rows);
+            updateSelectedRiskLabel();
 
             let totalGross = 0;
             rows.forEach(r => { totalGross += r.total; });
@@ -2342,18 +2571,24 @@
 
             const tbody = document.getElementById('dlr-risk-tbody');
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400">ยังไม่มีรายการรับแทง</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">ยังไม่มีรายการรับแทง</td></tr>`;
                 return;
             }
-            tbody.innerHTML = rows.map(r => `
-                <tr onclick="selectNumberForInspector('${r.number}', '${r.type}', ${r.cutoff > 0 ? r.cutoff : r.total})" class="cursor-pointer ${r.cutoff > 0 ? 'bg-rose-50/70 hover:bg-rose-100/70' : 'hover:bg-slate-50'}">
-                    <td class="py-3 px-4 font-bold number-font">${r.number}</td>
-                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 font-medium">${r.type}</span></td>
-                    <td class="py-3 px-4 text-right font-bold number-font">${r.total.toLocaleString('th-TH')}</td>
-                    <td class="py-3 px-4 text-right font-semibold text-emerald-700 number-font">${r.kept.toLocaleString('th-TH')}</td>
-                    <td class="py-3 px-4 text-right font-bold text-rose-600 number-font">${r.cutoff > 0 ? r.cutoff.toLocaleString('th-TH') : '-'}</td>
+            tbody.innerHTML = rows.map(r => {
+                const isChecked = selectedRiskKeys.has(r.key);
+                return `
+                <tr class="${r.cutoff > 0 ? 'bg-rose-50/70 hover:bg-rose-100/70' : 'hover:bg-slate-50'}">
+                    <td class="py-3 px-3 text-center" onclick="event.stopPropagation()">
+                        <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRiskRowSelection('${escapeHtml(r.key)}', this.checked)" class="w-4 h-4 text-purple-600 rounded cursor-pointer">
+                    </td>
+                    <td onclick="selectNumberForInspector('${r.number}', '${r.type}', ${r.cutoff > 0 ? r.cutoff : r.total})" class="py-3 px-4 font-bold number-font cursor-pointer">${r.number}</td>
+                    <td onclick="selectNumberForInspector('${r.number}', '${r.type}', ${r.cutoff > 0 ? r.cutoff : r.total})" class="py-3 px-4 cursor-pointer"><span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 font-medium">${r.type}</span></td>
+                    <td onclick="selectNumberForInspector('${r.number}', '${r.type}', ${r.cutoff > 0 ? r.cutoff : r.total})" class="py-3 px-4 text-right font-bold number-font cursor-pointer">${r.total.toLocaleString('th-TH')}</td>
+                    <td onclick="selectNumberForInspector('${r.number}', '${r.type}', ${r.cutoff > 0 ? r.cutoff : r.total})" class="py-3 px-4 text-right font-semibold text-emerald-700 number-font cursor-pointer">${r.kept.toLocaleString('th-TH')}</td>
+                    <td onclick="selectNumberForInspector('${r.number}', '${r.type}', ${r.cutoff > 0 ? r.cutoff : r.total})" class="py-3 px-4 text-right font-bold text-rose-600 number-font cursor-pointer">${r.cutoff > 0 ? r.cutoff.toLocaleString('th-TH') : '-'}</td>
                 </tr>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function saveMaxLimits() {
@@ -2542,6 +2777,16 @@
             const grossRetained = Math.max(0, totalGross - bossCalc.totalGross);
             const netProfitGrossBasis = grossRetained - dealerPayOwnPrize;
 
+            lastComputedPeriodSummary = {
+                lottoDate,
+                win3Top,
+                win2Top,
+                win2Bottom: rawBottom2,
+                netIntake: Math.round(netDealerRetainedAfterDisc),
+                totalOut: Math.round(dealerPayOwnPrize),
+                netProfit: Math.round(netProfitReal)
+            };
+
             document.getElementById('pay-kept-in').textContent = Math.round(netDealerRetainedAfterDisc).toLocaleString('th-TH') + ' ฿';
             document.getElementById('pay-kept-gross-sub').textContent = `ยอดรับสู้เต็ม (ก่อนหัก %): ${Math.round(grossRetained).toLocaleString('th-TH')} ฿`;
 
@@ -2599,6 +2844,119 @@
                 `).join('');
             }
             showToast('คำนวณผลรางวัลและส่งผลขึ้นหน้าคนจดเรียบร้อย', 'success');
+        }
+
+        // บันทึกกำไรขาดทุนของงวดลงสมุดบันทึกแยกต่างหาก (ไม่หายเมื่อล้างข้อมูลงวด)
+        function saveCurrentPeriodToLedger() {
+            const { lottoDate, announcedResult, bigBossItems } = window.getFirebaseData();
+            const { totalNetAfterCustomerDisc } = computeNetIntakeSummary();
+            const bossDiscPct = parseFloat(document.getElementById('bigboss-discount-pct')?.value) || 0;
+            let bossGross = 0;
+            bigBossItems.forEach(b => bossGross += b.amount);
+            const bossNet = bossGross * (1 - (bossDiscPct / 100));
+
+            let netIntake = lastComputedPeriodSummary?.netIntake ?? Math.round(totalNetAfterCustomerDisc - bossNet);
+            let totalOut = lastComputedPeriodSummary?.totalOut ?? 0;
+            let netProfit = lastComputedPeriodSummary?.netProfit ?? (netIntake - totalOut);
+            let win3Top = announcedResult?.win3Top || document.getElementById('res-top3')?.value.trim() || '-';
+            let win2Bottom = announcedResult?.win2Bottom || document.getElementById('res-bottom2')?.value.trim() || '-';
+
+            const { periodLedger } = window.getFirebaseData();
+            const nextLedger = [
+                {
+                    id: 'ldg_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 5),
+                    lottoDate,
+                    win3Top,
+                    win2Bottom,
+                    netIntake,
+                    totalOut,
+                    netProfit,
+                    savedAt: new Date().toLocaleString('th-TH')
+                },
+                ...(periodLedger || [])
+            ];
+
+            window.atomicUpdateMeta({ periodLedger: nextLedger });
+            renderPeriodLedger();
+            showToast(`บันทึกกำไร/ขาดทุนงวด ${formatThaiDate(lottoDate)} เรียบร้อยแล้ว`, 'success');
+        }
+
+        function deleteLedgerEntry(id) {
+            const { periodLedger } = window.getFirebaseData();
+            const nextLedger = (periodLedger || []).filter(item => item.id !== id);
+            window.atomicUpdateMeta({ periodLedger: nextLedger });
+            renderPeriodLedger();
+            showToast('ลบรายการประวัติงวดนี้เรียบร้อยแล้ว', 'info');
+        }
+
+        function clearAllLedgerHistory() {
+            const { periodLedger } = window.getFirebaseData();
+            if (!periodLedger || periodLedger.length === 0) {
+                return showToast('ไม่มีประวัติกำไรขาดทุนให้ลบ', 'info');
+            }
+            if (confirm(`ยืนยันลบประวัติกำไรขาดทุนทั้งหมด ${periodLedger.length} งวดหรือไม่?`)) {
+                window.atomicUpdateMeta({ periodLedger: [] });
+                renderPeriodLedger();
+                showToast('ลบประวัติกำไรขาดทุนทั้งหมดแล้ว', 'info');
+            }
+        }
+
+        function renderPeriodLedger() {
+            const tbody = document.getElementById('period-ledger-tbody');
+            const emptyEl = document.getElementById('period-ledger-empty');
+            if (!tbody || !emptyEl) return;
+
+            const { periodLedger } = window.getFirebaseData();
+            const list = periodLedger || [];
+
+            let sumIntake = 0;
+            let sumProfit = 0;
+            list.forEach(item => {
+                sumIntake += (item.netIntake || 0);
+                sumProfit += (item.netProfit || 0);
+            });
+
+            const countVal = document.getElementById('ledger-count-val');
+            const intakeVal = document.getElementById('ledger-total-intake-val');
+            const profitVal = document.getElementById('ledger-total-profit-val');
+
+            if (countVal) countVal.textContent = `${list.length} งวด`;
+            if (intakeVal) intakeVal.textContent = `${Math.round(sumIntake).toLocaleString('th-TH')} ฿`;
+            if (profitVal) {
+                profitVal.textContent = `${sumProfit >= 0 ? '+' : ''}${Math.round(sumProfit).toLocaleString('th-TH')} ฿`;
+                profitVal.className = `text-2xl font-extrabold number-font mt-1 ${sumProfit >= 0 ? 'text-emerald-700' : 'text-rose-600'}`;
+            }
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            tbody.innerHTML = list.map(item => {
+                const isPos = (item.netProfit || 0) >= 0;
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-bold text-slate-900 number-font">
+                            ${formatThaiDate(item.lottoDate)}
+                            <div class="text-[11px] font-normal text-slate-400">${escapeHtml(item.savedAt || '')}</div>
+                        </td>
+                        <td class="py-3 px-4 text-center number-font font-bold text-xs">
+                            <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(item.win3Top || '-')}</span>
+                            <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 ml-1">${escapeHtml(item.win2Bottom || '-')}</span>
+                        </td>
+                        <td class="py-3 px-4 text-right font-bold number-font text-indigo-900">${Math.round(item.netIntake || 0).toLocaleString('th-TH')} ฿</td>
+                        <td class="py-3 px-4 text-right font-bold number-font text-rose-600">${Math.round(item.totalOut || 0).toLocaleString('th-TH')} ฿</td>
+                        <td class="py-3 px-4 text-right font-extrabold number-font ${isPos ? 'text-emerald-700' : 'text-rose-600'}">
+                            ${isPos ? '+' : ''}${Math.round(item.netProfit || 0).toLocaleString('th-TH')} ฿
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <button type="button" onclick="deleteLedgerEntry('${item.id}')" class="px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200">ลบ</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function renderRecorderWinnersBanner() {
@@ -3123,7 +3481,7 @@
         }
 
         function refreshAllViews() {
-            const { entries, isDealerClosed, lottoDate, maxLimits, payoutRates, bossRates, bossLimitRates, maxPayoutBudget, securityConfig, discountConfig, announcedResult } = window.getFirebaseData();
+            const { entries, isDealerClosed, lottoDate, maxLimits, payoutRates, bossRates, bossLimitRates, maxPayoutBudget, securityConfig, discountConfig, announcedResult, bigBossItems } = window.getFirebaseData();
             const formattedDate = formatThaiDate(lottoDate);
 
             document.getElementById('lotto-date-picker').value = lottoDate;
@@ -3233,12 +3591,15 @@
             const selectedCustFilter = filterSelect.value;
             const filteredEntries = selectedCustFilter === 'all' ? ownEntries : ownEntries.filter(e => (e.customer || 'ทั่วไป') === selectedCustFilter);
 
+            // ฟีเจอร์ 4: สรุปยอดคนจดส่งรวม % + สถานะการส่งเจ้าใหญ่
+            const totalBossSentAll = (bigBossItems || []).reduce((sum, b) => sum + (b.amount || 0), 0);
             const custMap = {};
             entries.forEach(e => {
                 const name = e.customer || 'ทั่วไป';
                 const currentDisc = getDiscountPctForCustomer(name);
                 if (!custMap[name]) custMap[name] = { total: 0, discPct: currentDisc, sent: e.sentToDealer };
                 custMap[name].total += e.amount;
+                if (e.sentToDealer) custMap[name].sent = true;
             });
 
             const dealerSummaryBox = document.getElementById('dealer-customer-summary-box');
@@ -3250,10 +3611,16 @@
                     const data = custMap[name];
                     const discAmt = data.total * (data.discPct / 100);
                     const netToDealer = data.total - discAmt;
+                    const statusBadge = data.sent
+                        ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">ส่งโพยแล้ว</span>'
+                        : '<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">รอส่งโพย</span>';
                     return `
                         <div class="bg-slate-50 p-4 rounded-2xl border space-y-2 relative">
-                            <div class="flex justify-between items-center">
-                                <span class="font-bold text-purple-950">${escapeHtml(name)}</span>
+                            <div class="flex justify-between items-center gap-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="font-bold text-purple-950">${escapeHtml(name)}</span>
+                                    ${statusBadge}
+                                </div>
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-xs bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full">ลด ${data.discPct}%</span>
                                     <button onclick="copyCustomerSummary('${escapeHtml(name)}', ${data.total}, ${data.discPct}, ${netToDealer})" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-[10px] font-bold shadow flex items-center gap-1" title="คัดลอกยอดของลูกค้ารายนี้">
@@ -3264,6 +3631,7 @@
                             <div class="text-xs text-slate-600 space-y-0.5">
                                 <div>ยอดเต็ม: <b class="number-font">${data.total.toLocaleString()}</b> ฿</div>
                                 <div>หักส่วนลด: <b class="text-rose-600 number-font">${discAmt.toLocaleString()}</b> ฿</div>
+                                <div>ยอดส่งเจ้าใหญ่รวมในระบบ: <b class="text-indigo-700 number-font">${totalBossSentAll.toLocaleString()}</b> ฿</div>
                             </div>
                             <div class="pt-2 border-t border-slate-200 flex justify-between items-center">
                                 <span class="text-xs font-bold text-emerald-700">ยอดสุทธิส่งเจ้า:</span>
@@ -3347,6 +3715,7 @@
             renderDealerRiskTable();
             renderNumberByOwnerInspector();
             renderDealerLimitsTable();
+            renderPeriodLedger();
             renderBigBossView();
             generatePeriodReportText();
         }
@@ -3366,9 +3735,9 @@
         }
 
         function confirmClearAll() {
-            if (confirm('ยืนยันการล้างข้อมูลโพยและเลขอั้นทั้งหมดของงวดนี้หรือไม่? (รหัสผ่านและส่วนลดจะยังอยู่)')) {
+            if (confirm('ยืนยันการล้างข้อมูลโพยและเลขอั้นของงวดนี้หรือไม่? (ประวัติกำไรขาดทุน รหัสผ่าน และส่วนลดจะยังอยู่)')) {
                 window.resetAllDatabase();
-                showToast('ล้างข้อมูลเรียบร้อย', 'info');
+                showToast('ล้างข้อมูลงวดเรียบร้อย (ประวัติกำไรขาดทุนไม่หาย)', 'info');
             }
         }
 
@@ -3389,6 +3758,7 @@
         window.openEditModal = openEditModal;
         window.saveEditedItem = saveEditedItem;
         window.deleteEntry = deleteEntry;
+        window.clearOwnDeviceEntries = clearOwnDeviceEntries;
         window.toggleModal = toggleModal;
         window.copyCustomerSummary = copyCustomerSummary;
         window.copyBossPayoutSummary = copyBossPayoutSummary;
@@ -3415,11 +3785,18 @@
         window.applyFlipByMode = applyFlipByMode;
         window.smartApplyAmount = smartApplyAmount;
         window.handleSmartInputKeydown = handleSmartInputKeydown;
-        window.selectNumberForInspector = selectNumberForInspector;
         window.renderNumberByOwnerInspector = renderNumberByOwnerInspector;
+        window.selectNumberForInspector = selectNumberForInspector;
         window.cutNumberToBigBoss = cutNumberToBigBoss;
-        window.returnSpecificBigBossItem = returnSpecificBigBossItem;
         window.returnNumberFromBigBoss = returnNumberFromBigBoss;
+        window.returnSpecificBigBossItem = returnSpecificBigBossItem;
+        window.toggleRiskRowSelection = toggleRiskRowSelection;
+        window.toggleSelectAllRiskRows = toggleSelectAllRiskRows;
+        window.sendSelectedRiskToBigBoss = sendSelectedRiskToBigBoss;
+        window.saveCurrentPeriodToLedger = saveCurrentPeriodToLedger;
+        window.deleteLedgerEntry = deleteLedgerEntry;
+        window.clearAllLedgerHistory = clearAllLedgerHistory;
+        window.renderPeriodLedger = renderPeriodLedger;
     </script>
 </body>
 </html>
